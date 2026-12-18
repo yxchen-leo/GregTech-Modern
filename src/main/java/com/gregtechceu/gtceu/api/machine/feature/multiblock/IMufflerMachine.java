@@ -1,8 +1,11 @@
 package com.gregtechceu.gtceu.api.machine.feature.multiblock;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
 import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
+import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -52,6 +55,9 @@ public interface IMufflerMachine extends IWorkableMultiPart {
 
     @Override
     default GTRecipe modifyRecipe(IWorkableMultiController controller, RecipeHandlerUnit unit, GTRecipe recipe) {
+        if (controller instanceof WorkableElectricMultiblockMachine machine && self() instanceof ITieredMachine hatch &&
+                !MachinePolicy.INSTANCE.acceptsMuffler(machine, hatch.getTier()))
+            return null;
         if (!isFrontFaceFree()) {
             controller.setIdleReason(ActionResult.FAIL_MUFFLER_OBSTRUCTED);
             return null;

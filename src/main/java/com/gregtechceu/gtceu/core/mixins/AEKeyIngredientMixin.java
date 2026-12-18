@@ -2,13 +2,9 @@ package com.gregtechceu.gtceu.core.mixins;
 
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 
-import net.minecraft.nbt.CompoundTag;
-
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
-import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
@@ -16,17 +12,11 @@ import org.spongepowered.asm.mixin.Shadow;
 public abstract class AEKeyIngredientMixin implements KeyIngredient {
 
     @Shadow(remap = false)
-    @Final
-    public int uid;
-
-    @Shadow(remap = false)
-    @Final
-    @Nullable
-    private CompoundTag internedTag;
+    public abstract boolean hasTag();
 
     @Override
     public byte kind() {
-        return internedTag == null ? BASE : EXACT;
+        return hasTag() ? EXACT : BASE;
     }
 
     @Override
@@ -36,11 +26,11 @@ public abstract class AEKeyIngredientMixin implements KeyIngredient {
 
     @Override
     public int uid() {
-        return uid;
+        return key().getUid();
     }
 
     @Override
     public boolean test(AEKey k) {
-        return internedTag == null ? k.getUid() == uid : (Object) k == this;
+        return hasTag() ? (Object) k == this : k.getUid() == uid();
     }
 }

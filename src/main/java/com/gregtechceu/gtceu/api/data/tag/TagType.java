@@ -69,9 +69,8 @@ public class TagType {
     }
 
     public static TagType withCustomFilter(String tagPath, boolean isVanilla, Predicate<Material> filter) {
-        TagType type = new TagType(tagPath);
+        TagType type = withNoFormatter(tagPath, isVanilla);
         type.filter = filter;
-        type.formatter = (prefix, material) -> TagUtil.createItemTag(type.tagPath, isVanilla);
         return type;
     }
 

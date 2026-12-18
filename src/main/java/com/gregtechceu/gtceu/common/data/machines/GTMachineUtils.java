@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.common.data.machines;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachineRegistration;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.block.SuperStorageBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -28,7 +29,6 @@ import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.recipe.info.FluidRecipeInfo;
-import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.MultiblockMachineBuilder;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
@@ -47,7 +47,6 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachin
 import com.gregtechceu.gtceu.common.machine.multiblock.part.LaserHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.TankValvePartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.primitive.MultiblockTankMachine;
-import com.gregtechceu.gtceu.common.machine.multiblock.steam.LargeBoilerMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.steam.LargeBoilerSpec;
 import com.gregtechceu.gtceu.common.machine.storage.CrateMachine;
 import com.gregtechceu.gtceu.common.machine.storage.DrumMachine;
@@ -135,19 +134,25 @@ public class GTMachineUtils {
                                                              Int2IntFunction tankScalingFunction,
                                                              boolean hasPollutionDebuff,
                                                              int... tiers) {
-        return registerTieredMachines(name,
-                (holder, tier) -> new SimpleTieredMachine(holder, tier, tankScalingFunction), (tier, builder) -> {
-                    builder.recipeModifier(RecipeModifier.OVERCLOCKING);
-                    return builder
-                            .langValue("%s %s%s".formatted(VLVH[tier], toEnglishName(name), VLVT[tier]))
-                            .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(GTCEu.id(name), recipeType))
-                            .nonYAxisRotation()
-                            .recipeType(recipeType)
-                            .workableTieredHullRenderer(GTCEu.id("block/machines/" + name))
-                            .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64, recipeType,
-                                    tankScalingFunction.applyAsInt(tier), true))
-                            .register();
-                },
+        return registerSimpleMachines(name, recipeType, tankScalingFunction,
+                (holder, tier) -> new SimpleTieredMachine(holder, tier, tankScalingFunction), tiers);
+    }
+
+    public static MachineDefinition[] registerSimpleMachines(String name, GTRecipeType recipeType,
+                                                             Int2IntFunction tankScalingFunction,
+                                                             BiFunction<MetaMachineBlockEntity, Integer, MetaMachine> factory, int... tiers) {
+        return registerTieredMachines(name, factory, (tier, builder) -> {
+            builder.recipeModifier(MachineRegistration.INSTANCE.overclock());
+            return builder
+                    .langValue("%s %s%s".formatted(VLVH[tier], toEnglishName(name), VLVT[tier]))
+                    .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(GTCEu.id(name), recipeType))
+                    .nonYAxisRotation()
+                    .recipeType(recipeType)
+                    .workableTieredHullRenderer(GTCEu.id("block/machines/" + name))
+                    .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64, recipeType,
+                            tankScalingFunction.applyAsInt(tier), true))
+                    .register();
+        },
                 tiers);
     }
 
@@ -243,7 +248,7 @@ public class GTMachineUtils {
                         .editableUI(SimpleGeneratorMachine.EDITABLE_UI_CREATOR.apply(GTCEu.id(name), recipeType))
                         .allRotation()
                         .recipeType(recipeType)
-                        .recipeModifier(SimpleGeneratorMachine::recipeModifier)
+                        .recipeModifier(MachineRegistration.INSTANCE.generatorModifier())
                         .renderer(() -> new SimpleGeneratorMachineRenderer(tier, GTCEu.id("block/generators/" + name)))
                         .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64, recipeType,
                                 tankScalingFunction.applyAsInt(tier), false))
@@ -310,7 +315,7 @@ public class GTMachineUtils {
                         .abilities(ability)
                         .overlayTieredHullRenderer("laser_hatch." + name)
                         .register(),
-                tiersBetween(IV, MAX));
+                tiersBetween(IV, GTCEuAPI.isHighTier() ? MAX : UHV));
     }
 
     public static MachineDefinition registerCrate(Material material, int capacity, String lang) {
@@ -479,27 +484,27 @@ public class GTMachineUtils {
         // spotless:off
         var boiler = REGISTRATE
                 .multiblock("%s_large_boiler".formatted(name),
-                        holder -> new LargeBoilerMachine(holder, maxTemperature, heatSpeed))
+                        holder -> MachineRegistration.INSTANCE.boiler(holder, maxTemperature, heatSpeed))
                 .langValue("Large %s Boiler".formatted(FormattingUtil.toEnglishName(name)))
                 .checkPriority(1)
                 .allowExtendedFacing(false)
                 .nonYAxisRotation()
                 .recipeType(GTRecipeTypes.LARGE_BOILER_RECIPES)
-                .recipeModifier(LargeBoilerMachine::recipeModifier)
+                .recipeModifier(MachineRegistration.INSTANCE.boilerModifier())
                 .appearanceBlock(casing)
                 .partAppearance((controller, part, side) ->
                         controller.self().getPos().below().getY() == part.self().getPos().getY() ?
                                          fireBox.get().defaultBlockState() : casing.get().defaultBlockState())
                 .structure((definition) -> {
-                    TraceabilityPredicate fireboxPred = blocks(ALL_FIREBOXES.get(firebox).get()).setMinGlobalLimited(3)
-                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(1)
-                                    .setPreviewCount(1))
-                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(1)
-                                    .setPreviewCount(1))
-                            .or(Predicates.abilities(PartAbility.MUFFLER).setExactLimit(1));
-
-                    if (ConfigHolder.INSTANCE.machines.enableMaintenance) {
-                        fireboxPred = fireboxPred.or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1));
+                    boolean simpleFirebox = MachineRegistration.INSTANCE.simpleFirebox(firebox);
+                    TraceabilityPredicate fireboxPred = blocks(ALL_FIREBOXES.get(firebox).get()).setMinGlobalLimited(simpleFirebox ? 5 : 3)
+                            .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(1).setPreviewCount(1))
+                            .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1));
+                    if (!simpleFirebox) {
+                        fireboxPred = fireboxPred.or(Predicates.abilities(PartAbility.MUFFLER).setExactLimit(1));
+                        if (ConfigHolder.INSTANCE.machines.enableMaintenance) {
+                            fireboxPred = fireboxPred.or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1));
+                        }
                     }
 
                     var symbols = Symbols.create()

@@ -1,16 +1,19 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'maven-publish'
     alias libs.plugins.modDevGradle
     alias libs.plugins.spotless
     alias libs.plugins.lombok
-    alias libs.plugins.gtopublishgradleplugin
 }
 
 group = maven_group
 
-version = "${mod_version}"
+// Select the AE2 runtime explicitly. Sibling checkouts never change the default build.
+ext.useAe2Lab = providers.gradleProperty('ae2LabBuildDir').isPresent()
+version = useAe2Lab ? mod_version : "${mod_version}-gtoae2"
+if (useAe2Lab) {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build-ae2lab'))
+}
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -26,10 +29,11 @@ sourceSets {
 apply from: "$rootDir/gradle/scripts/jars.gradle"
 apply from: "$rootDir/gradle/scripts/moddevgradle.gradle"
 apply from: "$rootDir/gradle/scripts/repositories.gradle"
+apply from: "$rootDir/gradle/scripts/ae2.gradle"
 apply from: "$rootDir/dependencies.gradle"
 apply from: "$rootDir/gradle/scripts/resources.gradle"
 apply from: "$rootDir/gradle/scripts/spotless.gradle"
-
+apply from: "$rootDir/gradle/scripts/verifyDistribution.gradle"
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
@@ -41,43 +45,16 @@ jar {
     exclude "**/.cache"
 }
 
-
 lombok {
     version = "1.18.42"
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-            groupId = maven_group
-            artifactId = mod_id
-        }
-    }
-    repositories {
-        maven {
-            name = 'gtodysseyRepository'
-            url = 'https://gtodyssey.com/maven/releases'
-            credentials {
-                username = findProperty('gtodysseyRepositoryUsername') ?: ''
-                password = findProperty('gtodysseyRepositoryPassword') ?: ''
-            }
-        }
-    }
-}
-
-
-gtoPublish {
-    publishMaven      = true        // 默认 true
-    publishGithub     = false       // 默认 false
-    publishCurseforge = true
-    mavenRepoName     = 'gtodysseyRepository'  // 默认值
-    mavenRepoUrl      = 'releases'  // 必填，可选值: 'releases' 或 'private'
-    minecraftVersion  = '1.20.1'      // 必填，Minecraft 版本号
-    modLoader         = 'Forge'  // 必填，模组加载器（NeoForge, Forge, Fabric 等）
-    githubRepo        = 'owner/repo-name'      // GitHub 仓库（启用 GitHub 发布时必填）
-    curseforgeProjectId   = '1756975'
-    curseforgeJavaVersion = 'Java 21'
-    curseforgeEnvironment = 'both'
-    curseforgeRelations   = ['data-sync-lib': 'required']
+// Named, compile-only inputs for companion projects that also support stock GTCEu.
+tasks.register('exportAddonCompileClasspath') {
+    dependsOn tasks.named('classes')
+    def entries = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
+    inputs.files(entries)
+    def target = layout.buildDirectory.file('addon-compile-classpath.txt')
+    outputs.file(target)
+    doLast { target.get().asFile.setText(entries.files.collect { it.absolutePath }.join('\n'), 'UTF-8') }
 }

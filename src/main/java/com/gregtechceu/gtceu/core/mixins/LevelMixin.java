@@ -11,18 +11,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
 
 import com.suried.gtoutils.level.LoadedChunks;
 import com.suried.gtoutils.schedule.AsyncLane;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import javax.annotation.Nullable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
 public abstract class LevelMixin implements LevelAccessor {
@@ -38,57 +34,29 @@ public abstract class LevelMixin implements LevelAccessor {
     @Final
     private Thread thread;
 
-    @Shadow
-    public abstract LevelChunk getChunk(int chunkX, int chunkZ);
-
-    /**
-     * @author .
-     * @reason .
-     */
-    @Nullable
-    @Overwrite
-    public BlockEntity getBlockEntity(BlockPos pos) {
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
-        var async = Thread.currentThread() != this.thread;
-        if (async && !this.isClientSide) {
-            var chunk = LoadedChunks.chunk((Level) (Object) this, chunkX, chunkZ);
-            return chunk != null ? chunk.getBlockEntities().get(pos) : null;
-        }
-        return this.getChunk(chunkX, chunkZ).getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
+    // Vanilla and Lithium keep their main-thread reads. GTO workers may only read an already-loaded chunk.
+    @Inject(method = "getBlockEntity", at = @At("HEAD"), cancellable = true)
+    private void gtceu$readAsyncBlockEntity(BlockPos pos, CallbackInfoReturnable<BlockEntity> result) {
+        if (isClientSide || Thread.currentThread() == thread) return;
+        var chunk = LoadedChunks.chunk((Level) (Object) this, pos.getX() >> 4, pos.getZ() >> 4);
+        result.setReturnValue(chunk == null ? null : chunk.getBlockEntities().get(pos));
     }
 
-    /**
-     * @author .
-     * @reason .
-     */
-    @Overwrite
-    public @NotNull BlockState getBlockState(BlockPos pos) {
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
-        LevelChunkSection[] sections = null;
-        var async = Thread.currentThread() != this.thread;
-        if (async && !this.isClientSide) {
-            var chunk = LoadedChunks.chunk((Level) (Object) this, chunkX, chunkZ);
-            if (chunk != null) sections = chunk.getSections();
-            else if (AsyncLane.isWorkerThread()) return LoadedChunks.UNLOADED;
+    @Inject(method = "getBlockState", at = @At("HEAD"), cancellable = true)
+    private void gtceu$readAsyncBlockState(BlockPos pos, CallbackInfoReturnable<BlockState> result) {
+        if (isOutsideBuildHeight(pos)) {
+            result.setReturnValue(LoadedChunks.UNLOADED);
+            return;
         }
-        if (sections == null) sections = this.getChunk(chunkX, chunkZ).getSections();
-        int x = pos.getX();
-        int y = pos.getY();
-        int z = pos.getZ();
-        int chunkY = this.getSectionIndex(y);
-        if (chunkY >= 0 && chunkY < sections.length) {
-            LevelChunkSection section = sections[chunkY];
-            return section != null && !section.hasOnlyAir() ? section.getBlockState(x & 15, y & 15, z & 15) : gtceu$AIR;
-        } else {
-            return LoadedChunks.UNLOADED;
+        if (isClientSide || Thread.currentThread() == thread) return;
+        var chunk = LoadedChunks.chunk((Level) (Object) this, pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) {
+            if (AsyncLane.isWorkerThread()) result.setReturnValue(LoadedChunks.UNLOADED);
+            return;
         }
-    }
-
-    @Redirect(method = "getFluidState", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;isOutsideBuildHeight(Lnet/minecraft/core/BlockPos;)Z"))
-    private boolean skipTest(Level world, BlockPos pos) {
-        return false;
+        var section = chunk.getSections()[getSectionIndex(pos.getY())];
+        result.setReturnValue(section == null || section.hasOnlyAir() ? gtceu$AIR :
+                section.getBlockState(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15));
     }
 
     @Inject(method = "markAndNotifyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlocksDirty(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V"))

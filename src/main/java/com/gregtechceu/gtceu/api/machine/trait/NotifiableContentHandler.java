@@ -17,6 +17,7 @@ public abstract class NotifiableContentHandler extends NotifiableRecipeHandlerTr
     protected boolean isEmpty;
     protected boolean emptyChanged = true;
     protected boolean searchMapChanged = true;
+    private GTRecipeType searchType;
     private int searchGeneration;
     private int searchMapVersion;
 
@@ -58,7 +59,8 @@ public abstract class NotifiableContentHandler extends NotifiableRecipeHandlerTr
     @Override
     public final IntLongMap getSearchMap(@NotNull GTRecipeType type) {
         int generation = GTRecipeType.searchGeneration();
-        if (searchMapChanged || searchGeneration != generation) {
+        if (searchMapChanged || searchGeneration != generation || searchType != type) {
+            searchType = type;
             searchMapChanged = false;
             searchGeneration = generation;
             searchMap.clear();

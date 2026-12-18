@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
@@ -16,7 +17,6 @@ import com.gregtechceu.gtceu.api.machine.fancyconfigurator.CircuitFancyConfigura
 import com.gregtechceu.gtceu.api.machine.feature.IAutoOutputBoth;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IVoidable;
-import com.gregtechceu.gtceu.api.machine.trait.CircuitHandler;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -142,7 +142,14 @@ public class SimpleTieredMachine extends WorkableTieredMachine implements IAutoO
     }
 
     protected NotifiableInventory<AEItemKey> createCircuitItemHandler(Object... args) {
-        return CircuitHandler.create(this);
+        return MachinePolicy.INSTANCE.circuitInventory(this);
+    }
+
+    @Override
+    protected NotifiableInventory<AEItemKey> createImportItemHandler(Object... args) {
+        var handler = super.createImportItemHandler(args);
+        MachinePolicy.INSTANCE.configureItemInput(this, handler);
+        return handler;
     }
 
     //////////////////////////////////////

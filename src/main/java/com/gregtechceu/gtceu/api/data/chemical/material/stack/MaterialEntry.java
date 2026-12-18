@@ -18,6 +18,10 @@ public record MaterialEntry(@NotNull TagPrefix tagPrefix, @NotNull Material mate
         return tagPrefix().isIgnored(material());
     }
 
+    public boolean isEmpty() {
+        return material.isNull();
+    }
+
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MaterialEntry(TagPrefix prefix, Material mat)) {

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IDataAccessHatch;
 import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
@@ -66,7 +67,7 @@ public class DataAccessHatchMachine extends TieredPartMachine implements IMachin
             if (!(key instanceof AEItemKey itemKey)) return false;
             boolean isDataBank = isFormed() && getController() instanceof DataBankMachine;
             var stack = itemKey.getReadOnlyStack();
-            return ResearchManager.isStackDataItem(stack, isDataBank) && ResearchManager.hasResearchTag(stack);
+            return ResearchManager.isStackDataItem(stack, isDataBank) && ResearchManager.hasResearchTag(stack) && MachinePolicy.INSTANCE.minimumDataTier(itemKey.getItem()) <= getTier();
         });
     }
 
@@ -81,7 +82,13 @@ public class DataAccessHatchMachine extends TieredPartMachine implements IMachin
     }
 
     protected int getInventorySize() {
-        return getTier() == GTValues.LuV ? 16 : 9;
+        return switch (getTier()) {
+            case GTValues.LuV -> 16;
+            case GTValues.UHV -> 25;
+            case GTValues.UIV -> 36;
+            case GTValues.OpV -> 49;
+            default -> 9;
+        };
     }
 
     @Override

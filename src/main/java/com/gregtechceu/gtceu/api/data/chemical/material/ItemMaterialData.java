@@ -1,8 +1,12 @@
 package com.gregtechceu.gtceu.api.data.chemical.material;
 
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.data.recipe.misc.StoneMachineRecipes;
@@ -15,8 +19,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.registries.RegistryObject;
 
+import appeng.hooks.IAEFluid;
 import com.gto.registrate.util.entry.RegistryEntry;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -29,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 public class ItemMaterialData {
@@ -135,6 +142,23 @@ public class ItemMaterialData {
         return null;
     }
 
+    /**
+     * Remote clients skip server data-pack creation. Index the registered fluids on both sides,
+     * including non-default storage keys and fluids without a matching Forge tag.
+     */
+    public static synchronized void indexFluidMaterials(@Nullable BiConsumer<FluidStorageKey, Fluid> tags) {
+        for (Material material : GTRegistries.MATERIALS.values()) {
+            FluidProperty property = material.getProperty(PropertyKey.FLUID);
+            if (property == null) continue;
+            for (FluidStorageKey key : FluidStorageKey.allKeys()) {
+                Fluid fluid = property.get(key);
+                if (fluid == null) continue;
+                FLUID_MATERIAL.put(((IAEFluid) fluid).ae2$getUid(), material);
+                if (tags != null) tags.accept(key, fluid);
+            }
+        }
+    }
+
     public static void reinitializeMaterialData() {
         // Clear old data
         GTRegistries.MATERIALS.values().forEach(Material::clearData);
@@ -148,7 +172,7 @@ public class ItemMaterialData {
         }
         GTMaterialItems.toUnify
                 .forEach((materialEntry, supplier) -> registerMaterialEntry(supplier, materialEntry));
-        WoodMachineRecipes.registerMaterialInfo();
+        RecipePolicy.INSTANCE.registerWoodMaterials(WoodMachineRecipes::registerMaterialInfo);
         StoneMachineRecipes.registerMaterialInfo();
     }
 }

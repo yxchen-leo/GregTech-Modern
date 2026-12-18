@@ -333,7 +333,7 @@ public class PumpCover extends CoverBehavior implements IUICover, IControllable 
             if (io == IO.OUT && manualIOMode == ManualIOMode.DISABLED) {
                 return false;
             }
-            return manualIOMode != ManualIOMode.FILTERED || filterHandler.test(key.getReadOnlyStack());
+            return manualIOMode != ManualIOMode.FILTERED || filterHandler.test(key.toStack(1));
         }
 
         @Override
@@ -341,11 +341,11 @@ public class PumpCover extends CoverBehavior implements IUICover, IControllable 
             if (io == IO.IN && manualIOMode == ManualIOMode.DISABLED) {
                 return false;
             }
-            return manualIOMode != ManualIOMode.FILTERED || filterHandler.test(key.getReadOnlyStack());
+            return manualIOMode != ManualIOMode.FILTERED || filterHandler.test(key.toStack(1));
         }
     }
 
     private boolean matchesFilter(AEKey key) {
-        return key instanceof AEFluidKey k && filterHandler.test(k.getReadOnlyStack());
+        return key instanceof AEFluidKey k && filterHandler.test(k.toStack(1));
     }
 }

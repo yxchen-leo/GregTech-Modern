@@ -580,7 +580,8 @@ public final class MaterialRecipeHandler {
             }
         }
 
-        if (material.hasFlag(GENERATE_PLATE)) {
+        // VanillaStandardRecipes owns the glass cutter recipe and its coolant variants.
+        if (material != Glass && material.hasFlag(GENERATE_PLATE)) {
             ItemStack plateStack = ChemicalHelper.get(plate, material.hasFlag(IS_MAGNETIC) ?
                     material.getProperty(PropertyKey.INGOT).getMacerateInto() : material);
             if (!plateStack.isEmpty()) {

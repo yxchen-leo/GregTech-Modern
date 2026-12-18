@@ -584,7 +584,7 @@ public class MachineLang {
         provider.add("gtceu.multiblock.fusion_reactor.energy", "EU: %d / %d");
         provider.add("gtceu.multiblock.fusion_reactor.heat", "Heat: %d");
         provider.add("gtceu.multiblock.large_chemical_reactor.description",
-                "The Large Chemical Reactor performs chemical reactions at 100%% energy efficiency. Overclocks multiply both speed and energy by 4. The multiblock requires exactly 1 Cupronickel Coil Block, which must be placed adjacent to the PTFE Pipe casing located in the center.");
+                "The Large Chemical Reactor also runs Chemical Reactor recipes. Place exactly one heating coil next to the central PTFE pipe casing. Each perfect overclock quadruples speed and power consumption.");
         // Primitive pump
         provider.add("gtceu.multiblock.primitive_water_pump.description",
                 "The Primitive Water Pump is a pre-Steam Era multiblock that collects water once per second, depending on the Biome it is in. It can use a Pump, ULV, or LV Output Hatch, increasing the amount of water per tier. Follows the formula: Biome Coefficient * Hatch Multiplier.");

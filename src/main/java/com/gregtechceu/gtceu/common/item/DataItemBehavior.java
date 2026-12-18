@@ -1,8 +1,10 @@
 package com.gregtechceu.gtceu.common.item;
 
+import com.gregtechceu.gtceu.api.addon.ItemDisplay;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
+import com.gregtechceu.gtceu.api.item.component.ICustomDescriptionId;
 import com.gregtechceu.gtceu.api.item.component.IDataItem;
 import com.gregtechceu.gtceu.api.item.component.IDataItemExtension;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
@@ -30,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 import java.util.List;
 
-public class DataItemBehavior implements IInteractionItem, IAddInformation, IDataItem {
+public class DataItemBehavior implements ICustomDescriptionId, IInteractionItem, IAddInformation, IDataItem {
 
     private final boolean requireDataBank;
 
@@ -48,8 +50,14 @@ public class DataItemBehavior implements IInteractionItem, IAddInformation, IDat
     }
 
     @Override
+    public @Nullable Component getItemName(ItemStack stack) {
+        return ItemDisplay.INSTANCE.dataName(stack);
+    }
+
+    @Override
     public void appendTooltips(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents,
                                TooltipFlag isAdvanced) {
+        ItemDisplay.INSTANCE.appendDataTooltips(stack, tooltipComponents);
         ResearchManager.ResearchItem researchData = ResearchManager.readResearchId(stack);
         if (researchData == null) {
             if (stack.getOrCreateTag().contains("pos", Tag.TAG_INT_ARRAY) && stack.hasTag()) {
@@ -63,7 +71,7 @@ public class DataItemBehavior implements IInteractionItem, IAddInformation, IDat
         } else {
             Collection<GTRecipeDefinition> recipes = researchData.recipeType().getDataStickEntry(researchData.researchId());
             if (recipes != null && !recipes.isEmpty()) {
-                tooltipComponents.add(Tips.heading(Component.translatable("behavior.data_item.assemblyline.title")));
+                tooltipComponents.add(Tips.heading(ItemDisplay.INSTANCE.dataTypeTitle(researchData.recipeType())));
                 Collection<ItemStack> added = new OpenCacheHashSet<>();
                 outer:
                 for (GTRecipeDefinition recipe : recipes) {

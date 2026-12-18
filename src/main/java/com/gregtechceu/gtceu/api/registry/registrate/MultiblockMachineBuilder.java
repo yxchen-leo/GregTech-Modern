@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.registry.registrate;
 
+import com.gregtechceu.gtceu.api.addon.MachineRegistration;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.data.RotationState;
@@ -63,6 +64,20 @@ public class MultiblockMachineBuilder extends MachineBuilder<MultiblockMachineDe
      * Set this to false only if your multiblock is set up such that it could have a wall-shared controller.
      */
     private boolean allowFlip = true;
+    private boolean canTwist = true;
+    private boolean upgradable;
+
+    public MultiblockMachineBuilder upgradable() {
+        upgradable = true;
+        return this;
+    }
+
+    /** Disable time acceleration without changing rotation or mirroring of the structure. */
+    public MultiblockMachineBuilder noTwist() {
+        this.canTwist = false;
+        return this;
+    }
+
     private MufflerProductionGenerator recoveryItems;
     private TriFunction<IMultiController, IMultiPart, Direction, BlockState> partAppearance;
     private BiConsumer<IMultiController, List<Component>> additionalDisplay = (m, l) -> {};
@@ -333,6 +348,8 @@ public class MultiblockMachineBuilder extends MachineBuilder<MultiblockMachineDe
         }
         definition.setStructure(structure);
         definition.setAllowFlip(allowFlip);
+        definition.setCanTwist(canTwist);
+        definition.setUpgradable(upgradable);
         if (recoveryItems != null) {
             definition.setRecoveryItems(recoveryItems);
         }
@@ -406,5 +423,11 @@ public class MultiblockMachineBuilder extends MachineBuilder<MultiblockMachineDe
     static MufflerProductionGenerator ofMemorized(Supplier<Item> item) {
         final MemoizedSupplier<ItemStack> memorized = GTMemoizer.memoize(() -> new ItemStack(item.get()));
         return ((machine1, recipe) -> memorized.get());
+    }
+
+    /** A profile changes the variable part of a native definition before registration. */
+    public MultiblockMachineBuilder configureProfile(java.util.function.Consumer<MultiblockMachineBuilder> defaults) {
+        MachineRegistration.INSTANCE.configureMultiblock(name, this, defaults);
+        return this;
     }
 }

@@ -1,0 +1,57 @@
+// The default uses the public Odyssey AE2 fork. Do not put both AE2 implementations on a classpath.
+if (!project.useAe2Lab) {
+    dependencies {
+        modImplementation(forge.odysseyAe)
+        // Odyssey AE2 declares a required pickaxe tag entry for merequester:requester.
+        modRuntimeOnly("maven.modrinth:merequester:69N8Y7WD")
+    }
+    return
+}
+
+def labBuild = file(providers.gradleProperty('ae2LabBuildDir').get())
+def labVersion = providers.gradleProperty('ae2_lab_version').get()
+def signatures = files(new File(labBuild, "key-api/ae2lab-${labVersion}-key-api.jar"),
+        new File(labBuild, "libs/ae2lab-${labVersion}-branch-api.jar"))
+repositories {
+    exclusiveContent {
+        forRepository { flatDir { dirs new File(labBuild, 'libs') } }
+        filter { includeGroup 'cyx.ae2lab' }
+    }
+}
+dependencies {
+    modImplementation("cyx.ae2lab:ae2lab:${labVersion}")
+    modImplementation(forge.ae2)
+}
+
+// These six public types live in a separate namespace in the stock AE2 + AE2 Lab setup.
+// Rewrite their import declarations in the generated sources only, including nested types.
+def apiTypes = [
+    'api.storage.StorageAccess', 'api.storage.MEStorageHost', 'api.storage.StorageTargetResolver',
+    'api.stacks.AEKeySet', 'hooks.IAEFluid', 'hooks.IAEItem'
+]
+def labSources = tasks.register('prepareAe2LabSources', Sync) {
+    from 'src/main/java'
+    into layout.buildDirectory.dir('generated/sources/ae2lab')
+    filteringCharset = 'UTF-8'
+    inputs.property('apiTypes', apiTypes)
+    filesMatching('**/*.java') {
+        filter { String line ->
+            if (line.startsWith('import appeng.') && apiTypes.any { name ->
+                line == "import appeng.${name};" || line.startsWith("import appeng.${name}.")
+            }) {
+                return line.replace('import appeng.', 'import cyx.ae2lab.')
+            }
+            return line
+        }
+    }
+}
+sourceSets.main.java.setSrcDirs([labSources])
+// Compile-time signatures of launch-time extensions must precede the unmodified AE2 classes.
+sourceSets.main.compileClasspath = signatures + sourceSets.main.compileClasspath
+tasks.named('compileJava') {
+    doFirst {
+        signatures.each { api ->
+            if (!api.isFile()) throw new GradleException("Missing AE2 Lab signature jar: $api")
+        }
+    }
+}

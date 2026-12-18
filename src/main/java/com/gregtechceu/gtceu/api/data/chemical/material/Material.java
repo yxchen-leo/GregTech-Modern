@@ -26,6 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
@@ -132,6 +133,7 @@ public class Material implements Comparable<Material> {
     public Material setComponents(MaterialStack... components) {
         GTRegistries.MATERIALS.requireModifiable(this);
         this.materialInfo.setComponents(components);
+        this.mass = -1;
         return this;
     }
 
@@ -143,8 +145,35 @@ public class Material implements Comparable<Material> {
         verifyMaterial();
     }
 
+    /** Marker materials have no recipes, generated items or registry entry. */
+    protected Material(ResourceLocation markerId) {
+        materialInfo = new MaterialInfo(markerId);
+        materialInfo.iconSet = MaterialIconSet.DULL;
+        materialInfo.componentList = ImmutableList.of();
+        properties = new MaterialProperties();
+        properties.setMaterial(this);
+        flags = new MaterialFlags();
+    }
+
+    public boolean isNull() {
+        return this == com.gregtechceu.gtceu.common.data.GTMaterials.NULL;
+    }
+
     public String getName() {
         return materialInfo.resourceLocation.getPath();
+    }
+
+    @Nullable
+    public Rarity getItemRarity() {
+        return materialInfo.itemRarity;
+    }
+
+    public Item.Properties applyItemRarity(Item.Properties properties) {
+        return materialInfo.itemRarity == null ? properties : properties.rarity(materialInfo.itemRarity);
+    }
+
+    public boolean hasItemGlint() {
+        return materialInfo.itemGlint;
     }
 
     public String getModid() {
@@ -881,6 +910,16 @@ public class Material implements Comparable<Material> {
             return this;
         }
 
+        public Builder rarity(Rarity rarity) {
+            materialInfo.itemRarity = rarity;
+            return this;
+        }
+
+        public Builder glow(boolean enabled) {
+            materialInfo.itemGlint = enabled;
+            return this;
+        }
+
         /**
          * Set the Color of this Material.<br>
          * Defaults to 0xFFFFFF unless {@link Builder#colorAverage()} was called, where
@@ -1264,6 +1303,9 @@ public class Material implements Comparable<Material> {
          * Required.
          */
         private final ResourceLocation resourceLocation;
+        @Nullable
+        private Rarity itemRarity;
+        private boolean itemGlint;
         /**
          * The colors of this Material.
          * if any past index 0 are -1, they aren't used.

@@ -145,11 +145,19 @@ public class GTRecipeTypeUI {
     }
 
     public void addToCategoryShape(GTRecipeCategory category, GTRecipeDefinition recipe) {
+        updateCategoryShape(category, recipe, 1);
+    }
+
+    public void removeFromCategoryShape(GTRecipeCategory category, GTRecipeDefinition recipe) {
+        updateCategoryShape(category, recipe, -1);
+    }
+
+    private void updateCategoryShape(GTRecipeCategory category, GTRecipeDefinition recipe, int delta) {
         var counts = categoryCounts.computeIfAbsent(category, k -> new int[4][TEMPLATE_LIMIT + 1]);
-        counts[0][Math.min(recipe.itemInputs.size(), TEMPLATE_LIMIT)]++;
-        counts[1][Math.min(recipe.fluidInputs.size(), TEMPLATE_LIMIT)]++;
-        counts[2][Math.min(recipe.itemOutputs.size(), TEMPLATE_LIMIT)]++;
-        counts[3][Math.min(recipe.fluidOutputs.size(), TEMPLATE_LIMIT)]++;
+        counts[0][Math.min(recipe.itemInputs.size(), TEMPLATE_LIMIT)] += delta;
+        counts[1][Math.min(recipe.fluidInputs.size(), TEMPLATE_LIMIT)] += delta;
+        counts[2][Math.min(recipe.itemOutputs.size(), TEMPLATE_LIMIT)] += delta;
+        counts[3][Math.min(recipe.fluidOutputs.size(), TEMPLATE_LIMIT)] += delta;
         categoryTemplates.remove(category);
     }
 

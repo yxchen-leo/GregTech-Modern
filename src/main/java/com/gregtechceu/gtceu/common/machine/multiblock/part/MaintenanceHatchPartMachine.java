@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.part;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.item.tool.GTToolType;
@@ -141,6 +142,12 @@ public class MaintenanceHatchPartMachine extends WorkableTieredPartMachine imple
     }
 
     @Override
+    public void onUnload() {
+        MachinePolicy.INSTANCE.unloadMaintenance(this);
+        super.onUnload();
+    }
+
+    @Override
     public void onLoad() {
         super.onLoad();
         if (!isRemote()) {
@@ -184,6 +191,7 @@ public class MaintenanceHatchPartMachine extends WorkableTieredPartMachine imple
 
     public void update() {
         if (hasMaintenanceProblems()) {
+            if (MachinePolicy.INSTANCE.tryRepair(this)) return;
             if (consumeDuctTape(this.itemStackHandler.storage, 0)) {
                 fixAllMaintenanceProblems();
                 isTaped = true;

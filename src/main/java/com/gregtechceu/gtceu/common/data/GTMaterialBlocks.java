@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.addon.MaterialPolicy;
 import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.block.MaterialPipeBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -95,11 +96,7 @@ public class GTMaterialBlocks {
     // Material Ore Blocks
     public static void generateOreBlocks() {
         GTCEu.LOGGER.debug("Generating GTCEu Ore Blocks...");
-        for (Material material : GTRegistries.MATERIALS) {
-            if (allowOreBlock(material)) {
-                registerOreBlock(material, GTRegistries.MATERIALS.registrateOf(material));
-            }
-        }
+        MaterialPolicy.INSTANCE.generateOres(MATERIAL_BLOCKS_BUILDER, GTMaterialBlocks::generateNativeOres);
         GTCEu.LOGGER.debug("Generating GTCEu Ore Blocks... Complete!");
     }
 
@@ -299,5 +296,13 @@ public class GTMaterialBlocks {
                 .build()
                 .register();
         ITEM_PIPE_BLOCKS_BUILDER.put(itemPipeType.getTagPrefix(), material, entry);
+    }
+
+    private static void generateNativeOres() {
+        for (Material material : GTRegistries.MATERIALS) {
+            if (allowOreBlock(material)) {
+                registerOreBlock(material, GTRegistries.MATERIALS.registrateOf(material));
+            }
+        }
     }
 }

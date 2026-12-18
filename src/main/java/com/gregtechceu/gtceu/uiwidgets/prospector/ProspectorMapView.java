@@ -223,7 +223,7 @@ public class ProspectorMapView extends UIElement {
         query = text;
         String needle = text.toLowerCase(Locale.ROOT);
         for (var row : rows.values()) {
-            row.setDisplay(needle.isEmpty() || row.searchText.contains(needle));
+            row.setDisplay(ProspectorSearch.matches(row.searchText, needle));
         }
     }
 
@@ -269,7 +269,7 @@ public class ProspectorMapView extends UIElement {
                     var row = new OreRow(uid, mode.getItemIcon(item), Component.translatable(mode.getDescriptionId(item)));
                     list.addScrollViewChild(row);
                     String needle = query.toLowerCase(Locale.ROOT);
-                    if (!needle.isEmpty() && !row.searchText.contains(needle)) row.setDisplay(false);
+                    row.setDisplay(ProspectorSearch.matches(row.searchText, needle));
                 }
             }
         }

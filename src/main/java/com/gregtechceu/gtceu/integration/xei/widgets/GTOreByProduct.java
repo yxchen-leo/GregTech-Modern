@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.xei.widgets;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MaterialPolicy;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
@@ -76,6 +77,7 @@ public class GTOreByProduct {
                     GTMachines.CENTRIFUGE[GTValues.LV].asStack());
         }
         OreProperty property = material.getProperty(PropertyKey.ORE);
+        Material oreDust = MaterialPolicy.INSTANCE.oreDust(material);
         int oreMultiplier = property.getOreMultiplier();
         int byproductMultiplier = property.getByProductMultiplier();
         currentSlot = 0;
@@ -116,8 +118,10 @@ public class GTOreByProduct {
         }
         // same amount of lines as a for loop :trol:
         itemInputs.add(ItemStackList.of(simpleWashers));
-        itemInputs.add(ItemStackList.of(simpleWashers));
-        itemInputs.add(ItemStackList.of(simpleWashers));
+        // For platinum and palladium, the cauldron yields pure metal and the washer yields the intermediate.
+        var dustWashers = oreDust == material ? simpleWashers : List.of(new ItemStack(Items.CAULDRON));
+        itemInputs.add(ItemStackList.of(dustWashers));
+        itemInputs.add(ItemStackList.of(dustWashers));
 
         if (washedIn.first() != null) {
             hasChemBath = true;
@@ -182,7 +186,7 @@ public class GTOreByProduct {
         addChance(1400, 850);
 
         // centrifuge impure -> dust
-        addToOutputs(material, TagPrefix.dust, 1);
+        addToOutputs(oreDust, TagPrefix.dust, 1);
         addToOutputs(byproducts[0], TagPrefix.dust, 1);
         addChance(1111, 0);
 
@@ -201,7 +205,7 @@ public class GTOreByProduct {
         addChance(3333, 0);
 
         // macerate centrifuged -> dust
-        addToOutputs(material, TagPrefix.dust, 1);
+        addToOutputs(oreDust, TagPrefix.dust, 1);
         addToOutputs(byproducts[2], TagPrefix.dust, 1);
         addChance(1400, 850);
 
@@ -211,7 +215,7 @@ public class GTOreByProduct {
         addChance(1400, 850);
 
         // centrifuge purified -> dust
-        addToOutputs(material, TagPrefix.dust, 1);
+        addToOutputs(oreDust, TagPrefix.dust, 1);
         addToOutputs(byproducts[1], TagPrefix.dust, 1);
         addChance(1111, 0);
 
@@ -245,7 +249,7 @@ public class GTOreByProduct {
             ItemStack separatedStack2 = ChemicalHelper.get(prefix, separatedInto.getLast(),
                     prefix == TagPrefix.nugget ? 2 : 1);
 
-            addToOutputs(material, TagPrefix.dust, 1);
+            addToOutputs(oreDust, TagPrefix.dust, 1);
             addToOutputs(separatedInto.getFirst(), TagPrefix.dust, 1);
             addChance(1000, 250);
             addToOutputs(separatedStack2);

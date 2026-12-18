@@ -118,6 +118,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
     }
 
     private boolean matchesFilter(AEKey key) {
-        return key instanceof AEFluidKey k && filterHandler.test(k.getReadOnlyStack());
+        return key instanceof AEFluidKey k && filterHandler.test(k.toStack(1));
     }
 }

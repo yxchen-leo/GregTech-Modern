@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.multiblock;
 
+import com.gregtechceu.gtceu.api.addon.MachineEnvironment;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.block.ActiveBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IParallelHatch;
@@ -138,7 +140,15 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
 
     @Override
     @MustBeInvokedByOverriders
+    public void onLoad() {
+        super.onLoad();
+        if (this instanceof MachineEnvironment environment) environment.attachEnvironment();
+    }
+
+    @Override
+    @MustBeInvokedByOverriders
     public void onUnload() {
+        if (this instanceof MachineEnvironment environment) environment.detachEnvironment();
         super.onUnload();
         activeState = ActiveBlock.State.UNKNOWN;
         activeBlocksSubs = Task.cancel(activeBlocksSubs);
@@ -404,8 +414,9 @@ public abstract class WorkableMultiblockMachine extends MultiblockControllerMach
             getRecipeLogic().markLastRecipeDirty();
             getRecipeLogic().updateTickSubscription();
             requestSync();
+            this.activeRecipeType = activeRecipeType;
+            MachinePolicy.INSTANCE.onRecipeTypeChanged(this);
         }
-        this.activeRecipeType = activeRecipeType;
     }
 
     @Nullable

@@ -31,9 +31,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public class MufflerPartMachine extends WorkableTieredPartMachine implements IMufflerMachine {
 
-    private final int recoveryChance;
+    protected final int recoveryChance;
     @SaveToDisk
-    private final KeyInventory<AEItemKey> inventory;
+    protected final KeyInventory<AEItemKey> inventory;
     @Nullable
     protected Task particleSubs;
 

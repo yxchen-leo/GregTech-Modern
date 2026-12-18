@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.api.GTCEuAPI;
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
@@ -743,6 +744,7 @@ public class GTCraftingComponents {
                 .add(UV, spring, Europium)
                 .add(UHV, spring, Europium);
 
+        RecipePolicy.INSTANCE.registerCraftingComponents();
         MinecraftForge.EVENT_BUS.post(new CraftingComponentModificationEvent());
     }
 }

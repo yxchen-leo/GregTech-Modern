@@ -29,7 +29,7 @@ public class MaterialBlockItem extends BlockItem implements IItemRendererProvide
     public final Material material;
 
     public MaterialBlockItem(Block block, Properties properties, TagPrefix tagPrefix, Material material) {
-        super(block, properties);
+        super(block, material.applyItemRarity(properties));
         this.tagPrefix = tagPrefix;
         this.material = material;
     }
@@ -78,6 +78,11 @@ public class MaterialBlockItem extends BlockItem implements IItemRendererProvide
     @Override
     public Component getName(ItemStack stack) {
         return getDescription();
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return material.hasItemGlint() || super.isFoil(stack);
     }
 
     public int getItemBurnTime() {

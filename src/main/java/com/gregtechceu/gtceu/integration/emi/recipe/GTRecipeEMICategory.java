@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.renderer.machine.MachineRenderer;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.integration.emi.GTEMIPlugin;
 
 import com.lowdragmc.lowdraglib.emi.IGui2Renderable;
 
@@ -38,10 +39,18 @@ public class GTRecipeEMICategory extends EmiRecipeCategory {
     }
 
     public static void registerDisplays(EmiRegistry registry) {
+        // Some examples belong to a recycling subcategory, which can be read before the main one.
+        GTRegistries.RECIPE_CATEGORIES.forEachKeyValue((id, category) -> {
+            var type = category.getRecipeType();
+            if (category == type.getCategory() && category.shouldRegisterDisplays()) type.buildRepresentativeRecipes();
+        });
         GTRegistries.RECIPE_CATEGORIES.forEachKeyValue((id, category) -> {
             if (!category.shouldRegisterDisplays()) return;
             var type = category.getRecipeType();
-            if (category == type.getCategory()) type.buildRepresentativeRecipes();
+            if (GTEMIPlugin.extension().ownsCategory(type)) {
+                GTEMIPlugin.extension().registerDisplays(registry, category);
+                return;
+            }
             EmiRecipeCategory emiCategory = CATEGORIES.apply(category);
             type.getRecipesInCategory(category).stream()
                     .map(recipe -> new GTEmiRecipe(recipe, emiCategory))
@@ -50,13 +59,14 @@ public class GTRecipeEMICategory extends EmiRecipeCategory {
     }
 
     public static void registerWorkStations(EmiRegistry registry) {
+        GTEMIPlugin.extension().registerWorkstations(registry);
         var machines = new ArrayList<MachineDefinition>();
         GTRegistries.MACHINES.forEachKeyValue((id, machine) -> machines.add(machine));
         machines.sort(WORKSTATION_ORDER);
         for (MachineDefinition machine : machines) {
             if (machine.getRecipeTypes() == null) continue;
             for (GTRecipeType type : machine.getRecipeTypes()) {
-                if (type == null) continue;
+                if (type == null || GTEMIPlugin.extension().ownsCategory(type)) continue;
                 for (GTRecipeCategory category : type.getCategories()) {
                     if (!category.isXEIVisible() && !GTCEu.isDev()) continue;
                     registry.addWorkstation(machineCategory(category), new FrontLitEmiStack(machine.asStack()));

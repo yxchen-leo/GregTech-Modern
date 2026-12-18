@@ -85,6 +85,11 @@ public class ShapedEnergyTransferRecipe extends ShapedRecipe {
         return resultStack;
     }
 
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return SERIALIZER;
+    }
+
     public static class Serializer implements RecipeSerializer<ShapedEnergyTransferRecipe> {
 
         @Override
@@ -97,7 +102,7 @@ public class ShapedEnergyTransferRecipe extends ShapedRecipe {
             NonNullList<Ingredient> dissolved = ShapedRecipeAccessor.callDissolvePattern(pattern, key, xSize, ySize);
             boolean overrideCharge = GsonHelper.getAsBoolean(json, "overrideCharge");
             boolean transferMaxCharge = GsonHelper.getAsBoolean(json, "transferMaxCharge");
-            Ingredient chargeIngredient = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "chargeIngredient"));
+            Ingredient chargeIngredient = Ingredient.fromJson(json.get("chargeIngredient"));
             ItemStack result = ShapedEnergyTransferRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
             return new ShapedEnergyTransferRecipe(recipeId, group, xSize, ySize, chargeIngredient, overrideCharge, transferMaxCharge, dissolved, result);
         }

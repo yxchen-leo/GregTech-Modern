@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.trait.customlogic;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.item.IGTTool;
@@ -37,7 +38,7 @@ public enum ArcFurnaceLogic implements GTRecipeType.ICustomRecipeLogic {
         AtomicReference<GTRecipeDefinition> recipe = new AtomicReference<>();
         if (unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             if (!(key instanceof AEItemKey itemKey) || amount <= 0) return false;
-            recipe.set(search(Keys.displayStack(itemKey)));
+            recipe.set(search(Keys.displayStack(itemKey), unit));
             return recipe.get() != null;
         })) {
             return recipe.get();
@@ -45,19 +46,19 @@ public enum ArcFurnaceLogic implements GTRecipeType.ICustomRecipeLogic {
         return null;
     }
 
-    private @Nullable GTRecipeDefinition search(ItemStack stack) {
+    private @Nullable GTRecipeDefinition search(ItemStack stack, RecipeHandlerUnit unit) {
         var turbineBehaviour = TurbineRotorBehaviour.getBehaviour(stack);
         if (turbineBehaviour != null) {
             float durability = 1f - (float) turbineBehaviour.getPartDamage(stack) /
                     (float) turbineBehaviour.getPartMaxDurability(stack);
-            return applyDurabilityRecipe("rotor_decomp", stack, turbineBehaviour.getPartMaterial(stack),
+            return applyDurabilityRecipe(unit, "rotor_decomp", stack, turbineBehaviour.getPartMaterial(stack),
                     (float) (turbineBlade.materialAmount() * 8) / GTValues.M, durability, GTValues.VH[GTValues.EV], 1);
         }
 
         if (stack.getItem() instanceof IGTTool tool && !tool.isElectric()) {
             float durability = (float) (tool.getTotalMaxDurability(stack) - stack.getDamageValue() + 1) /
                     (tool.getTotalMaxDurability(stack) + 1);
-            return applyDurabilityRecipe("tool_decomp", stack, tool.getMaterial(),
+            return applyDurabilityRecipe(unit, "tool_decomp", stack, tool.getMaterial(),
                     (float) (tool.getToolType().materialAmount / GTValues.M), durability,
                     GTValues.VH[GTValues.LV], 2);
         }
@@ -68,6 +69,12 @@ public enum ArcFurnaceLogic implements GTRecipeType.ICustomRecipeLogic {
     public @Nullable GTRecipeDefinition applyDurabilityRecipe(String id, ItemStack inputStack, @NotNull Material mat,
                                                               float fullAmount, float durability, long voltage,
                                                               int durationFactor) {
+        return applyDurabilityRecipe(null, id, inputStack, mat, fullAmount, durability, voltage, durationFactor);
+    }
+
+    private @Nullable GTRecipeDefinition applyDurabilityRecipe(@Nullable RecipeHandlerUnit unit, String id, ItemStack inputStack,
+                                                               Material mat, float fullAmount, float durability, long voltage,
+                                                               int durationFactor) {
         if (!mat.hasProperty(PropertyKey.INGOT)) return null;
 
         var material = mat.getProperty(PropertyKey.INGOT);
@@ -79,11 +86,12 @@ public enum ArcFurnaceLogic implements GTRecipeType.ICustomRecipeLogic {
 
         if (dustAmount == 0 && leftover == 0) return null;
 
+        int duration = (int) (MachinePolicy.INSTANCE.arcMass(materialArc) * outputAmount) * durationFactor;
         var builder = ARC_FURNACE_RECIPES.recipeBuilder(id + "/" + mat.getName())
                 .inputItems(inputStack)
-                .inputFluids(GTMaterials.Oxygen.getFluid((int) (materialArc.getMass() * outputAmount) * durationFactor))
+                .inputFluids(MachinePolicy.INSTANCE.arcOxygen(unit, duration))
                 .EUt(voltage)
-                .duration((int) (materialArc.getMass() * outputAmount) * durationFactor);
+                .duration(duration);
 
         if (dustAmount > 0) {
             builder.outputItems(ingot, materialArc, dustAmount);

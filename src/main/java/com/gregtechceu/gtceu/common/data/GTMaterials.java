@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.MarkerMaterial;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlag;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
@@ -41,6 +42,8 @@ import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
  * - color: 0xFFFFFF
  */
 public class GTMaterials {
+
+    public static final MarkerMaterial NULL = new MarkerMaterial(GTCEu.id("null"));
 
     public static Material[] CHEMICAL_DYES;
     public static Material[] VOLTAGE_COMMON_MATERIALS;

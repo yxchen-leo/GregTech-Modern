@@ -152,7 +152,7 @@ public final class HatchViews {
 
     private static FluidStack lockedFluid(NotifiableInventory<AEFluidKey> tank) {
         AEKey key = tank.getLockedKey();
-        return key instanceof AEFluidKey fluidKey ? fluidKey.getReadOnlyStack() : FluidStack.EMPTY;
+        return key instanceof AEFluidKey fluidKey ? fluidKey.toStack(1) : FluidStack.EMPTY;
     }
 
     public static Supplier<Component> amountText(LongSupplier amount, LongSupplier capacity, @Nullable String unit) {

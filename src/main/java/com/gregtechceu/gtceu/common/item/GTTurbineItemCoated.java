@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.item;
 
+import com.gregtechceu.gtceu.api.addon.ItemDisplay;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.item.tool.CoatedTurbineRotorBehaviour;
@@ -16,7 +17,7 @@ public class GTTurbineItemCoated extends GTTurbineItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("gtocore.turbine_rotor.coated", CoatedTurbineRotorBehaviour.getCoatMaterial(stack).getLocalizedName()).append(super.getName(stack));
+        return ItemDisplay.INSTANCE.coatedRotorName(CoatedTurbineRotorBehaviour.getCoatMaterial(stack).getLocalizedName(), super.getName(stack));
     }
 
     @Override

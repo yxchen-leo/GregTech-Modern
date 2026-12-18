@@ -3653,7 +3653,7 @@
     "gtceu.multiblock.large_boiler.throttle.label": "節流（%%）",
     "gtceu.multiblock.large_boiler.throttle.tooltip": "鍋爐可以節流，以減少燃料消耗與蒸汽產出，並且不損失效率，不影響加熱時間。",
     "gtceu.multiblock.large_boiler.throttle_modify": "修改節流：",
-    "gtceu.multiblock.large_chemical_reactor.description": "大型化學反應器能夠以 100% 的能效進行化學反應。超頻將使得處理速度與耗能提升 4 倍。該多方塊結構需要在中心位置的聚四氟乙烯管道方塊旁放置 1 個白銅線圈方塊。",
+    "gtceu.multiblock.large_chemical_reactor.description": "大型化學反應器也能執行小型化學反應器的配方。在中央聚四氟乙烯管道方塊旁放置一個加熱線圈。每次無損超頻使速度和功率均變為原來的四倍。",
     "gtceu.multiblock.large_combustion_engine.boost_disallowed": "§b升級你的能量輸出倉以啟用氧氣促燃",
     "gtceu.multiblock.large_combustion_engine.description": "大型內燃引擎是一種產出§5EV§r能量的多方塊結構，工作方式與內燃發電機類似。",
     "gtceu.multiblock.large_combustion_engine.liquid_oxygen_amount": "液氧存量：%smB",

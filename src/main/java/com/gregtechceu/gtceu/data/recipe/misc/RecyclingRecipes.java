@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.misc;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -10,7 +11,9 @@ import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeBuilder;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.info.ItemRecipeInfo;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeCategories;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -116,7 +119,13 @@ public class RecyclingRecipes {
 
         // Build the final Recipe.
         ResourceLocation itemPath = RegistryEntry.get(input.getItem());
-        GTRecipeBuilder builder = GTRecipeTypes.MACERATOR_RECIPES.recipeBuilder("macerate_" + itemPath.getPath())
+        // Prefer hand-authored stone yields over the generic storage-block material amount.
+        // Marble and red granite are processed here before the stone recipes are loaded.
+        if (input.is(GTBlocks.MARBLE.asItem()) || input.is(GTBlocks.RED_GRANITE.asItem())) return;
+        GTRecipeType macerator = GTRecipeTypes.MACERATOR_RECIPES;
+        ResourceLocation id = GTCEu.id("macerate_" + itemPath.getPath());
+        if (macerator.recipes.containsKey(id.withPrefix(macerator.registryName.getPath() + "/"))) return;
+        GTRecipeBuilder builder = macerator.recipeBuilder(id)
                 .outputItems(outputs.toArray(ItemStack[]::new))
                 .duration(calculateDuration(outputs))
                 .EUt(2L * multiplier);

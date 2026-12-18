@@ -50,7 +50,7 @@ public final class Keys {
     }
 
     public static FluidStack displayFluid(@Nullable AEFluidKey key) {
-        return key == null ? FluidStack.EMPTY : key.getReadOnlyStack();
+        return key == null ? FluidStack.EMPTY : key.toStack(1);
     }
 
     public static ItemStack toStack(@Nullable AEKey key, long amount) {

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.recipe.handler;
 
+import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.AEKeyTypes;
 
@@ -35,6 +36,8 @@ public final class PlanScratch {
     long[] logAmount = new long[32];
     byte[] logFlags = new byte[32];
     int logSize;
+    private AEKey[] outputKeys;
+    private int outputKeyCount;
 
     long[] outLeft = new long[16];
     long[] itemNeed = new long[16];
@@ -51,7 +54,8 @@ public final class PlanScratch {
     }
 
     public static void release() {
-        pool().depth--;
+        var p = pool();
+        p.scratches[--p.depth].clearOutputKeys();
     }
 
     private static Pool pool() {
@@ -96,6 +100,7 @@ public final class PlanScratch {
         }
         slotCount = slots;
         logSize = 0;
+        clearOutputKeys();
     }
 
     int epoch() {
@@ -181,6 +186,30 @@ public final class PlanScratch {
     public void logCustom(int member, int token, int entry, long amount, AEKeyType type, boolean consume, boolean output) {
         byte flags = (byte) ((consume ? FLAG_CONSUME : 0) | (type == AEKeyTypes.FLUIDS ? FLAG_FLUID : 0) | (output ? FLAG_OUTPUT : 0));
         log(member, token, entry, amount, flags);
+    }
+
+    /** Slotless outputs reserve space by key. Tokens live for exactly one planning attempt. */
+    public long reserveByKey(int member, int entry, AEKey key, long amount, long remainingSpace) {
+        if (amount <= 0 || remainingSpace <= 0) return 0;
+        if (outputKeys == null) outputKeys = new AEKey[8];
+        int index = 0;
+        while (index < outputKeyCount && !key.equals(outputKeys[index])) index++;
+        if (index == outputKeyCount) {
+            if (index == outputKeys.length) outputKeys = Arrays.copyOf(outputKeys, index << 1);
+            outputKeys[outputKeyCount++] = key;
+        }
+        // Use negative tokens to keep these reservations separate from ordinary slot indices.
+        int token = ~index;
+        long accepted = Math.min(amount, remainingSpace - reservedOn(member, token));
+        if (accepted <= 0) return 0;
+        logCustom(member, token, entry, accepted, key.getType(), false, true);
+        return accepted;
+    }
+
+    private void clearOutputKeys() {
+        if (outputKeyCount == 0) return;
+        Arrays.fill(outputKeys, 0, outputKeyCount, null);
+        outputKeyCount = 0;
     }
 
     public int logSize() {

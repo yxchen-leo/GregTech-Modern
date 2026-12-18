@@ -3577,7 +3577,7 @@
   "gtceu.multiblock.large_boiler.throttle.label": "Throttle (%%)",
   "gtceu.multiblock.large_boiler.throttle.tooltip": "Boiler can output less Steam and consume less fuel (efficiency is not lost, does not affect heat-up time)",
   "gtceu.multiblock.large_boiler.throttle_modify": "Modify Throttle:",
-  "gtceu.multiblock.large_chemical_reactor.description": "The Large Chemical Reactor performs chemical reactions at 100%% energy efficiency. Overclocks multiply both speed and energy by 4. The multiblock requires exactly 1 Cupronickel Coil Block, which must be placed adjacent to the PTFE Pipe casing located in the center.",
+  "gtceu.multiblock.large_chemical_reactor.description": "The Large Chemical Reactor also runs Chemical Reactor recipes. Place exactly one heating coil next to the central PTFE pipe casing. Each perfect overclock quadruples speed and power consumption.",
   "gtceu.multiblock.large_combustion_engine.boost_disallowed": "§bUpgrade the Dynamo Hatch to enable Oxygen Boosting.",
   "gtceu.multiblock.large_combustion_engine.description": "The Large Combustion Engine is a multiblock structure that acts as a Combustion Generator for EV power.",
   "gtceu.multiblock.large_combustion_engine.liquid_oxygen_amount": "Liquid Oxygen Amount: %sL",

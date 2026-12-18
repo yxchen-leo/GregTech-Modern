@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.recipe;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidContainerIngredient;
 import com.gregtechceu.gtceu.core.mixins.ShapedRecipeAccessor;
+import com.gregtechceu.gtceu.data.pack.NativeRecipeData;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
@@ -108,6 +109,11 @@ public class ShapedFluidContainerRecipe extends ShapedRecipe {
         return IntObjectPair.of(-1, ItemStack.EMPTY);
     }
 
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return SERIALIZER;
+    }
+
     public static class Serializer implements RecipeSerializer<ShapedFluidContainerRecipe> {
 
         @Override
@@ -116,8 +122,8 @@ public class ShapedFluidContainerRecipe extends ShapedRecipe {
             CraftingBookCategory category = CraftingBookCategory.CODEC
                     .byName(GsonHelper.getAsString(json, "category", null), CraftingBookCategory.MISC);
             Map<String, Ingredient> key = ShapedRecipeAccessor.callKeyFromJson(GsonHelper.getAsJsonObject(json, "key"));
-            String[] pattern = ShapedRecipeAccessor
-                    .callShrink(ShapedRecipeAccessor.callPatternFromJson(GsonHelper.getAsJsonArray(json, "pattern")));
+            String[] pattern = ShapedRecipeAccessor.callPatternFromJson(GsonHelper.getAsJsonArray(json, "pattern"));
+            if (!GsonHelper.getAsBoolean(json, NativeRecipeData.KEEP_BOUNDS, false)) pattern = ShapedRecipeAccessor.callShrink(pattern);
             int xSize = pattern[0].length();
             int ySize = pattern.length;
             NonNullList<Ingredient> dissolved = ShapedRecipeAccessor.callDissolvePattern(pattern, key, xSize, ySize);

@@ -68,7 +68,7 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IEx
     public final int heatSpeed;
     @Getter
     @SaveToDisk(defaultValue = "0")
-    private int currentTemperature;
+    protected int currentTemperature;
     @Getter
     @SaveToDisk(defaultValue = "100")
     private int throttle;
@@ -168,6 +168,7 @@ public class LargeBoilerMachine extends WorkableMultiblockMachine implements IEx
                 doExplosion(2.0F);
             }
         }
+        if (currentTemperature <= 100) hasNoWater = false;
     }
 
     protected int getCoolDownRate() {

@@ -1,0 +1,54 @@
+import groovy.json.JsonSlurper
+import java.util.jar.JarFile
+
+// Inspect the Forge distribution itself, including the merged resources and nested jars.
+def runtimeJar = layout.buildDirectory.file("libs/${project.name}-${libs.versions.minecraft.get()}-${project.version}.jar")
+def verifyDistribution = tasks.register('verifyDistribution') {
+    group = 'verification'
+    description = 'Verify mod identity, class ownership, mixin targets and packaged runtime dependencies.'
+    dependsOn tasks.named('reobfJar')
+    inputs.file(runtimeJar)
+    def id = project.mod_id
+    def lab = project.useAe2Lab
+    inputs.property('useAe2Lab', lab)
+    doLast {
+        new JarFile(runtimeJar.get().asFile).withCloseable { jar ->
+            def entries = jar.entries().toList()*.name
+            def text = { String name ->
+                def entry = jar.getJarEntry(name)
+                if (!entry) throw new GradleException("Missing ${name}")
+                jar.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+            }
+
+            def metadata = text('META-INF/mods.toml')
+            assert metadata.count('[[mods]]') == 1
+            assert metadata.readLines().find { it.startsWith('modId') } == "modId = \"${id}\""
+            assert jar.manifest.mainAttributes.getValue('MixinConfigs') == "${id}.mixins.json"
+            def mixins = new JsonSlurper().parseText(text("${id}.mixins.json"))
+            assert mixins.refmap == "${id}.refmap.json"
+            assert jar.getJarEntry(mixins.refmap) != null
+            def classes = entries.findAll { it.endsWith('.class') }
+            assert !classes.isEmpty()
+            assert classes.toSet().size() == classes.size()
+            (mixins.mixins + mixins.client + (mixins.server ?: [])).each { name ->
+                String path = (mixins.package + '.' + name).replace('.', '/') + '.class'
+                if (!jar.getJarEntry(path)) throw new GradleException("Missing mixin ${path}")
+            }
+            def nested = entries.findAll { it.endsWith('.jar') }
+            def allowed = ['com/gregtechceu/gtceu/', 'com/gto/registrate/']
+            def foreign = classes.findAll { name -> !allowed.any { prefix -> name.startsWith(prefix) } }
+            if (foreign) throw new GradleException("Unexpected classes: ${foreign.take(10)}")
+            assert classes.contains('com/gregtechceu/gtceu/api/recipe/GTRecipe.class')
+            assert metadata.contains('modId = "ae2lab"') == lab
+            assert metadata.contains('modId = "merequester"') != lab
+            def libraries = ['RecipeSearch', 'taffy']
+            if (!lab) libraries.add('FastCollection')
+            assert nested.size() == libraries.size()
+            libraries.each { library ->
+                assert nested.count { it.startsWith("META-INF/jarjar/${library}-") } == 1
+            }
+            logger.lifecycle("Verified ${id}: ${classes.size()} classes, ${nested.size()} nested jars")
+        }
+    }
+}
+tasks.named('check') { dependsOn verifyDistribution }

@@ -37,10 +37,13 @@ import net.minecraftforge.fluids.FluidStack;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
+import appeng.hooks.IUnique;
 import com.gto.datasynclib.datastream.DataComponentMap;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 import com.gto.recipesearch.IntLongMap;
 import com.gto.recipesearch.RecipeSearcher;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.objects.Object2IntAVLTreeMap;
 import it.unimi.dsi.fastutil.objects.Object2IntSortedMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -70,6 +73,16 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
     public final Object2IntSortedMap<RecipeInfo> maxOutputs = new Object2IntAVLTreeMap<>(RecipeInfo.COMPARATOR);
     public final GTRecipeDefinition defaultDefinition;
     protected GTRecipeBuilder recipeBuilder;
+    private Consumer<GTRecipeBuilder> additionalBuildSteps;
+    private final Set<ResourceLocation> recipeFilters = new HashSet<>();
+
+    public void addFilter(String path) {
+        recipeFilters.add(GTCEu.id(path));
+    }
+
+    boolean isFiltered(ResourceLocation id) {
+        return recipeFilters.contains(id);
+    }
 
     @Getter
     protected GTRecipeTypeUI recipeUI = new GTRecipeTypeUI(this);
@@ -129,6 +142,12 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
 
     public GTRecipeType setMaxIOSize(int maxInputs, int maxOutputs, int maxFluidInputs, int maxFluidOutputs) {
         return setMaxSize(IO.IN, ItemRecipeInfo.INSTANCE, maxInputs).setMaxSize(IO.IN, FluidRecipeInfo.INSTANCE, maxFluidInputs).setMaxSize(IO.OUT, ItemRecipeInfo.INSTANCE, maxOutputs).setMaxSize(IO.OUT, FluidRecipeInfo.INSTANCE, maxFluidOutputs);
+    }
+
+    /** The recipe documents an external action and must never be run by a GT controller. */
+    public GTRecipeType noSearch(boolean skipSearch) {
+        this.noSearch = skipSearch;
+        return this;
     }
 
     public GTRecipeType setEUIO(IO io) {
@@ -259,6 +278,21 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
         return search(canHandle, map, new ItemStack[0], fluidInputs);
     }
 
+    /** Final item outputs used by the research scanner. Rebuild after all registration filters. */
+    public final IntSet itemsCanBeProduced = new IntOpenHashSet();
+
+    public void rebuildProductionIndex() {
+        itemsCanBeProduced.clear();
+        for (var recipe : recipes.values()) {
+            var outputs = recipe.itemOutputs;
+            for (int i = 0; i < outputs.size(); i++) {
+                if (outputs.ingredient(i).displayKey() instanceof AEItemKey item) {
+                    itemsCanBeProduced.add(IUnique.getUid(item.getItem()));
+                }
+            }
+        }
+    }
+
     protected void initDB() {
         var recipes = new ArrayList<>(this.recipes.values());
         proxyRecipes.forEach(t -> {
@@ -331,6 +365,18 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
         return recipeBuilder.copyFrom(builder);
     }
 
+    /** Attach an add-on transform without replacing the recipe type's existing on-save hook. */
+    public GTRecipeType andOnRecipeBuild(Consumer<GTRecipeBuilder> onBuild) {
+        additionalBuildSteps = additionalBuildSteps == null ? onBuild : additionalBuildSteps.andThen(onBuild);
+        return this;
+    }
+
+    // Builders can override onSave (e.g. boiler fuels with independent burn times).
+    // Type-level transforms must still observe those recipes exactly once.
+    void notifyRecipeBuild(GTRecipeBuilder builder) {
+        if (additionalBuildSteps != null) additionalBuildSteps.accept(builder);
+    }
+
     public GTRecipeType onRecipeBuild(Consumer<GTRecipeBuilder> onBuild) {
         recipeBuilder.onSave(onBuild);
         return this;
@@ -346,9 +392,30 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
         return researchEntries.get(researchId);
     }
 
-    public void buildRepresentativeRecipes() {
-        for (ICustomRecipeLogic logic : customRecipeLogicRunners) {
-            logic.buildRepresentativeRecipes();
+    /** EMI can reload in the same JVM. Only replace the examples built by the last pass. */
+    private Map<GTRecipeCategory, List<GTRecipeDefinition>> representatives;
+    private boolean generatingExamples;
+
+    public synchronized void buildRepresentativeRecipes() {
+        if (customRecipeLogicRunners.isEmpty()) return;
+        if (representatives == null) {
+            representatives = new IdentityHashMap<>();
+        } else {
+            representatives.forEach((group, previous) -> {
+                var recipes = categoryMap.get(group);
+                for (var recipe : previous) {
+                    if (recipes.remove(recipe)) recipeUI.removeFromCategoryShape(group, recipe);
+                }
+            });
+            representatives.clear();
+        }
+        generatingExamples = true;
+        try {
+            for (ICustomRecipeLogic logic : customRecipeLogicRunners) {
+                logic.buildRepresentativeRecipes();
+            }
+        } finally {
+            generatingExamples = false;
         }
     }
 
@@ -359,6 +426,7 @@ public class GTRecipeType implements RecipeType<Recipe<?>> {
     public void addToCategoryMap(GTRecipeCategory category, GTRecipeDefinition recipe) {
         if (categoryMap.computeIfAbsent(category, k -> new ReferenceOpenHashSet<>()).add(recipe)) {
             recipeUI.addToCategoryShape(category, recipe);
+            if (generatingExamples) representatives.computeIfAbsent(category, ignored -> new ArrayList<>()).add(recipe);
         }
     }
 

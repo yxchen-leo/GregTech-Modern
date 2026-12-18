@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.emi.recipe;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.integration.emi.GTEMIPlugin;
 import com.gregtechceu.gtceu.integration.emi.multipage.MultiblockInfoEmiRecipe;
 import com.gregtechceu.gtceu.uiwidgets.patternbuilder.PatternBuilderPanel;
 import com.gregtechceu.gtceu.uiwidgets.structure.StructureBuildFlow;
@@ -73,7 +74,7 @@ public class Ae2PatternTerminalHandler<T extends PatternEncodingTermMenu> implem
         return true;
     }
 
-    private static boolean openPatternBuilder(PatternEncodingTermMenu menu, MultiblockInfoEmiRecipe recipe, Screen terminal) {
+    protected static boolean openPatternBuilder(PatternEncodingTermMenu menu, MultiblockInfoEmiRecipe recipe, Screen terminal) {
         var structure = recipe.definition.displayStructure();
         if (structure == null) return false;
         StructurePreviewScreen.open(recipe.definition, structure, previous -> () -> Minecraft.getInstance().setScreen(terminal),
@@ -82,7 +83,7 @@ public class Ae2PatternTerminalHandler<T extends PatternEncodingTermMenu> implem
     }
 
     public static StructurePreviewScreen.Action encodeAction(PatternEncodingTermMenu menu, MultiblockMachineDefinition definition, Screen terminal) {
-        var outputs = Collections.singletonList(new GenericStack(AEItemKey.of(definition.asStack()), 1));
+        var outputs = Collections.singletonList(new GenericStack(AEItemKey.of(GTEMIPlugin.extension().structureOutput(definition.asStack())), 1));
         return encodeAction(menu, menu.getClientRepo(), menu.getProcessingInputSlots().length, definition, terminal,
                 inputs -> EncodingHelper.encodeProcessingRecipe(menu, inputs, outputs));
     }
@@ -125,10 +126,10 @@ public class Ae2PatternTerminalHandler<T extends PatternEncodingTermMenu> implem
     }
 
     private static GenericStack fromEmiStack(EmiStack stack, long amount) {
-        if (stack.getKey() instanceof Item item) {
-            return new GenericStack(AEItemKey.of(item.getDefaultInstance()), amount);
+        if (stack.getKey() instanceof Item) {
+            return new GenericStack(AEItemKey.of(stack.getItemStack()), amount);
         } else if (stack.getKey() instanceof Fluid fluid) {
-            return new GenericStack(AEFluidKey.of(fluid), amount);
+            return new GenericStack(AEFluidKey.of(fluid, stack.getNbt()), amount);
         }
         return new GenericStack(AEItemKey.of(ItemStack.EMPTY), 0);
     }

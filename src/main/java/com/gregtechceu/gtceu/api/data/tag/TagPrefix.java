@@ -99,8 +99,8 @@ public class TagPrefix {
     public static final TagPrefix oreEndstone = oreTagPrefix("endstone", BlockTags.MINEABLE_WITH_PICKAXE).langValue("End %s Ore").registerOre(Blocks.END_STONE::defaultBlockState, () -> GTMaterials.Endstone, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(4.5F, 9.0F), GTUtil.getResourceLocation("block/end_stone"), true, false, true);
     public static final TagPrefix rawOre = new TagPrefix("raw", true).idPattern("raw_%s").defaultTagPath("raw_materials/%s").unformattedTagPath("raw_materials").langValue("Raw %s").materialIconType(MaterialIconType.rawOre).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty);
     public static final TagPrefix rawOreBlock = new TagPrefix("rawOreBlock").idPattern("raw_%s_block").defaultTagPath("storage_blocks/raw_%s").unformattedTagPath("storage_blocks").langValue("Block of Raw %s").materialIconType(MaterialIconType.rawOreBlock).miningToolTag(BlockTags.MINEABLE_WITH_PICKAXE).unificationEnabled(true).generateBlock(true).generationCondition(hasOreProperty);
-    public static final TagPrefix crushedRefined = new TagPrefix("refinedOre").idPattern("refined_%s_ore").defaultTagPath("refined_ores/%s").defaultTagPath("refined_ores").langValue("Refined %s Ore").materialIconType(MaterialIconType.crushedRefined).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty);
-    public static final TagPrefix crushedPurified = new TagPrefix("purifiedOre").idPattern("purified_%s_ore").defaultTagPath("purified_ores/%s").defaultTagPath("purified_ores").customTagPredicate("siftables", false, m -> m.hasProperty(PropertyKey.GEM) && !m.hasFlag(MaterialFlags.NO_ORE_SIFTING)).langValue("Purified %s Ore").materialIconType(MaterialIconType.crushedPurified).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty);
+    public static final TagPrefix crushedRefined = new TagPrefix("refinedOre").idPattern("refined_%s_ore").defaultTagPath("refined_ores/%s").unformattedTagPath("refined_ores").langValue("Refined %s Ore").materialIconType(MaterialIconType.crushedRefined).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty);
+    public static final TagPrefix crushedPurified = new TagPrefix("purifiedOre").idPattern("purified_%s_ore").defaultTagPath("purified_ores/%s").unformattedTagPath("purified_ores").customTagPredicate("siftables", false, m -> m.hasProperty(PropertyKey.GEM) && !m.hasFlag(MaterialFlags.NO_ORE_SIFTING)).langValue("Purified %s Ore").materialIconType(MaterialIconType.crushedPurified).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty);
     public static final TagPrefix crushed = new TagPrefix("crushedOre").idPattern("crushed_%s_ore").defaultTagPath("crushed_ores/%s").unformattedTagPath("crushed_ores").langValue("Crushed %s Ore").materialIconType(MaterialIconType.crushed).unificationEnabled(true).generateItem(true).generationCondition(hasOreProperty).tooltip((mat, tooltips) -> tooltips.add(Tips.rightClick(Component.translatable("metaitem.crushed.tooltip.purify"))));
     // A hot Ingot, which has to be cooled down by a Vacuum Freezer.
     public static final TagPrefix ingotHot = new TagPrefix("hotIngot").idPattern("hot_%s_ingot").defaultTagPath("hot_ingots/%s").unformattedTagPath("hot_ingots").langValue("Hot %s Ingot").materialAmount(GTValues.M).materialIconType(MaterialIconType.ingotHot).unificationEnabled(true).generateItem(true).generationCondition(hasBlastProperty.and(mat -> mat.getProperty(PropertyKey.BLAST).getBlastTemperature() > 1750));
@@ -289,6 +289,7 @@ public class TagPrefix {
     private BiConsumer<Material, List<Component>> tooltip;
     private final Reference2ObjectOpenHashMap<Material, Supplier<? extends ItemLike>[]> ignoredMaterials = new Reference2ObjectOpenHashMap<>();
     private final Reference2FloatMap<Material> materialAmounts = new Reference2FloatOpenHashMap<>();
+    private final Map<Material, GTRegistrate> formRegistrates = new IdentityHashMap<>();
     private int maxStackSize = 64;
     @Getter
     private ToIntFunction<Material> maxDamageProvider;
@@ -394,7 +395,22 @@ public class TagPrefix {
     }
 
     public GTRegistrate registrate(@NotNull Material material) {
+        var owner = formRegistrates.get(material);
+        if (owner != null) return owner;
         return GTRegistries.MATERIALS.registrateOf(material);
+    }
+
+    public GTRegistrate registrate(@NotNull Material material, GTRegistrate defaultOwner) {
+        return formRegistrates.getOrDefault(material, defaultOwner);
+    }
+
+    /** Select the registry owner of an additional form contributed to an existing material. */
+    public void bindFormRegistrate(Material material, GTRegistrate owner) {
+        GTRegistries.MATERIALS.requireModifiable(material);
+        var existing = formRegistrates.putIfAbsent(material, Objects.requireNonNull(owner));
+        if (existing != null && existing != owner) {
+            throw new IllegalStateException("Conflicting owners for " + name() + " of " + material);
+        }
     }
 
     public TagPrefix enableRecycling() {

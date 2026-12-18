@@ -65,7 +65,7 @@ public class AdvancedFluidVoidingCover extends FluidVoidingCover {
         for (var entry : Reference2LongMaps.fastIterable(fluidAmounts)) {
             var key = entry.getKey();
             long presentAmount = entry.getLongValue();
-            int targetAmount = getFilteredFluidAmount(key.getReadOnlyStack());
+            int targetAmount = getFilteredFluidAmount(key.toStack(1));
             if (targetAmount <= 0L || targetAmount > presentAmount) continue;
             fluidHandler.extract(key, presentAmount - targetAmount, false);
         }

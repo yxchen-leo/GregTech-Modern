@@ -114,67 +114,70 @@ public class GTMultiMachines {
                     GTCEu.id("block/multiblock/primitive_blast_furnace")))
             .hasTESR(true)
             .appearanceBlock(CASING_PRIMITIVE_BRICKS)
-            .structure(definition -> {
-                var symbols = Symbols.create()
-                        .wherePart('X', blocks(CASING_PRIMITIVE_BRICKS.get()))
-                        .where('#', Predicates.air())
-                        .where('Y', Predicates.controller(definition));
-                var piece = Piece.start(LEFT, UP, FRONT)
-                        .aisle("XXX", "XXX", "XXX", "XXX")
-                        .aisle("XXX", "X#X", "X#X", "X#X")
-                        .aisle("XXX", "XYX", "XXX", "XXX")
-                        .build();
-                return Structure.root(piece).symbols(symbols).build();
-            })
+            .configureProfile(builder -> builder
+                    .structure(definition -> {
+                        var symbols = Symbols.create()
+                                .wherePart('X', blocks(CASING_PRIMITIVE_BRICKS.get()))
+                                .where('#', Predicates.air())
+                                .where('Y', Predicates.controller(definition));
+                        var piece = Piece.start(LEFT, UP, FRONT)
+                                .aisle("XXX", "XXX", "XXX", "XXX")
+                                .aisle("XXX", "X#X", "X#X", "X#X")
+                                .aisle("XXX", "XYX", "XXX", "XXX")
+                                .build();
+                        return Structure.root(piece).symbols(symbols).build();
+                    }))
             .register();
 
     public static final MultiblockMachineDefinition ELECTRIC_BLAST_FURNACE = REGISTRATE
             .multiblock("electric_blast_furnace", CoilWorkableElectricMultiblockMachine::new)
             .nonYAxisRotation()
             .recipeType(GTRecipeTypes.BLAST_RECIPES)
-            .recipeModifiers(RecipeModifier.EBF_OVERCLOCK)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.EBF_OVERCLOCK)
+                    .structure(definition -> {
+                        var symbols = Symbols.create()
+                                .where('S', controller(definition))
+                                .wherePart('X', blocks(CASING_INVAR_HEATPROOF.get()).setMinGlobalLimited(9)
+                                        .or(autoAbilities(definition.getRecipeTypes()))
+                                        .or(autoAbilities(true, false, false)))
+                                .where('M', abilities(PartAbility.MUFFLER))
+                                .where('C', heatingCoils())
+                                .where('#', air());
+                        var piece = Piece.start(LEFT, UP, FRONT)
+                                .aisle("XXX", "CCC", "CCC", "XXX")
+                                .aisle("XXX", "C#C", "C#C", "XMX")
+                                .aisle("XSX", "CCC", "CCC", "XXX")
+                                .build();
+                        return Structure.root(piece).symbols(symbols).build();
+                    })
+                    .additionalDisplay((controller, components) -> {
+                        if (controller instanceof CoilWorkableElectricMultiblockMachine coilMachine && controller.isFormed()) {
+                            components.add(Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
+                                    Component
+                                            .translatable(
+                                                    FormattingUtil
+                                                            .formatNumbers(coilMachine.getCoilType().getCoilTemperature() +
+                                                                    100L * Math.max(0, coilMachine.getTier() - GTValues.MV)) +
+                                                            "K")
+                                            .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))));
+                        }
+                    }))
             .appearanceBlock(CASING_INVAR_HEATPROOF)
-            .structure(definition -> {
-                var symbols = Symbols.create()
-                        .where('S', controller(definition))
-                        .wherePart('X', blocks(CASING_INVAR_HEATPROOF.get()).setMinGlobalLimited(9)
-                                .or(autoAbilities(definition.getRecipeTypes()))
-                                .or(autoAbilities(true, false, false)))
-                        .where('M', abilities(PartAbility.MUFFLER))
-                        .where('C', heatingCoils())
-                        .where('#', air());
-                var piece = Piece.start(LEFT, UP, FRONT)
-                        .aisle("XXX", "CCC", "CCC", "XXX")
-                        .aisle("XXX", "C#C", "C#C", "XMX")
-                        .aisle("XSX", "CCC", "CCC", "XXX")
-                        .build();
-                return Structure.root(piece).symbols(symbols).build();
-            })
             .recoveryStaticItems(() -> GTMaterialItems.MATERIAL_ITEMS.get(TagPrefix.dustTiny, GTMaterials.Ash).get())
             .workableCasingRenderer(GTCEu.id("block/casings/solid/machine_casing_heatproof"),
                     GTCEu.id("block/multiblock/electric_blast_furnace"))
             .tips(Tips.formula(Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.0")),
                     Tips.bonus(Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.1")),
                     Tips.feature(Component.translatable("gtceu.machine.electric_blast_furnace.tooltip.2")))
-            .additionalDisplay((controller, components) -> {
-                if (controller instanceof CoilWorkableElectricMultiblockMachine coilMachine && controller.isFormed()) {
-                    components.add(Component.translatable("gtceu.multiblock.blast_furnace.max_temperature",
-                            Component
-                                    .translatable(
-                                            FormattingUtil
-                                                    .formatNumbers(coilMachine.getCoilType().getCoilTemperature() +
-                                                            100L * Math.max(0, coilMachine.getTier() - GTValues.MV)) +
-                                                    "K")
-                                    .setStyle(Style.EMPTY.withColor(ChatFormatting.RED))));
-                }
-            })
             .register();
 
     public static final MultiblockMachineDefinition LARGE_CHEMICAL_REACTOR = REGISTRATE
             .multiblock("large_chemical_reactor", WorkableElectricMultiblockMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.LARGE_CHEMICAL_RECIPES)
-            .recipeModifiers(RecipeModifier.PERFECT_OVERCLOCKING)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.PERFECT_OVERCLOCKING))
             .appearanceBlock(CASING_PTFE_INERT)
             .structure(definition -> {
                 var casing = blocks(CASING_PTFE_INERT.get()).setMinGlobalLimited(10);
@@ -202,7 +205,8 @@ public class GTMultiMachines {
             .multiblock("implosion_compressor", WorkableElectricMultiblockMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.IMPLOSION_RECIPES)
-            .recipeModifiers(RecipeModifier.OVERCLOCKING)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.OVERCLOCKING))
             .appearanceBlock(CASING_STEEL_SOLID)
             .structure(definition -> {
                 var symbols = Symbols.create()
@@ -226,7 +230,8 @@ public class GTMultiMachines {
             .multiblock("pyrolyse_oven", CoilWorkableElectricMultiblockMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.PYROLYSE_RECIPES)
-            .recipeModifiers(RecipeModifier.PYROLYSE_OVEN_OVERCLOCK)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.PYROLYSE_OVEN_OVERCLOCK))
             .appearanceBlock(MACHINE_CASING_ULV)
             .structure(definition -> {
                 var symbols = Symbols.create()
@@ -263,10 +268,11 @@ public class GTMultiMachines {
     public static final MultiblockMachineDefinition MULTI_SMELTER = REGISTRATE
             .multiblock("multi_smelter", CoilWorkableElectricMultiblockMachine::new)
             .nonYAxisRotation()
-            .recipeTypes(GTRecipeTypes.FURNACE_RECIPES, GTRecipeTypes.ALLOY_SMELTER_RECIPES)
-            .recipeModifiers(RecipeModifier.MULTI_SMELTER_OVERCLOCK)
+            .configureProfile(builder -> builder
+                    .recipeTypes(GTRecipeTypes.FURNACE_RECIPES, GTRecipeTypes.ALLOY_SMELTER_RECIPES)
+                    .recipeModifiers(RecipeModifier.MULTI_SMELTER_OVERCLOCK)
+                    .tips(Tips.stat(Component.translatable(AVAILABLE_RECIPE_MAP_2, ELECTRIC_FURNACE, ALLOY_SMELTER))))
             .appearanceBlock(CASING_INVAR_HEATPROOF)
-            .tips(Tips.stat(Component.translatable(AVAILABLE_RECIPE_MAP_2, ELECTRIC_FURNACE, ALLOY_SMELTER)))
             .structure(definition -> {
                 var symbols = Symbols.create()
                         .where('S', controller(definition))
@@ -301,7 +307,8 @@ public class GTMultiMachines {
             .multiblock("cracker", CoilWorkableElectricMultiblockMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.CRACKING_RECIPES)
-            .recipeModifiers(RecipeModifier.CRACKER_OVERCLOCK)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.CRACKER_OVERCLOCK))
             .appearanceBlock(CASING_STAINLESS_CLEAN)
             .structure(definition -> {
                 var symbols = Symbols.create()
@@ -333,49 +340,50 @@ public class GTMultiMachines {
             .multiblock("distillation_tower", DistillationTowerMachine::new)
             .nonYAxisRotation()
             .recipeType(GTRecipeTypes.DISTILLATION_RECIPES)
-            .recipeModifiers(RecipeModifier.OVERCLOCKING)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.OVERCLOCKING)
+                    .structure(definition -> {
+                        TraceabilityPredicate exportPredicate = abilities(PartAbility.EXPORT_FLUIDS_1X);
+                        exportPredicate.setMaxLayerLimited(1, 1);
+                        TraceabilityPredicate maint = autoAbilities(true, false, false)
+                                .setMaxGlobalLimited(1);
+                        var symbols = Symbols.create()
+                                .where('S', Predicates.controller(definition))
+                                .wherePart('Y', blocks(CASING_STAINLESS_CLEAN.get())
+                                        .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
+                                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1)
+                                                .setMaxGlobalLimited(2))
+                                        .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))
+                                        .or(maint))
+                                .where('Z', blocks(CASING_STAINLESS_CLEAN.get())
+                                        .or(exportPredicate)
+                                        .or(maint))
+                                .where('X', blocks(CASING_STAINLESS_CLEAN.get()).or(exportPredicate))
+                                .where('#', Predicates.air());
+                        var base = Piece.start(RIGHT, BACK, UP)
+                                .aisle("YSY", "YYY", "YYY")
+                                .aisle("ZZZ", "Z#Z", "ZZZ")
+                                .portAfter(DistillationTowerMachine.LAYER_OUT)
+                                .build();
+                        var layer = Piece.start(RIGHT, BACK, UP)
+                                .aisle("XXX", "X#X", "XXX")
+                                .portBefore(DistillationTowerMachine.LAYER_IN)
+                                .portAfter(DistillationTowerMachine.LAYER_OUT)
+                                .build();
+                        var top = Piece.start(RIGHT, BACK, UP)
+                                .aisle("XXX", "XXX", "XXX")
+                                .portBefore(DistillationTowerMachine.LAYER_IN)
+                                .build();
+                        return Structure.root(base)
+                                .symbols(symbols)
+                                .atPort(DistillationTowerMachine.LAYER_OUT, Slot.chain(layer, DistillationTowerMachine.LAYER_IN,
+                                        DistillationTowerMachine.LAYER_OUT, DistillationTowerMachine.LAYER_IN)
+                                        .count(DistillationTowerMachine.LAYERS, 0, 10)
+                                        .atPort(DistillationTowerMachine.LAYER_OUT,
+                                                Slot.one(top, DistillationTowerMachine.LAYER_IN)))
+                                .build();
+                    }))
             .appearanceBlock(CASING_STAINLESS_CLEAN)
-            .structure(definition -> {
-                TraceabilityPredicate exportPredicate = abilities(PartAbility.EXPORT_FLUIDS_1X);
-                exportPredicate.setMaxLayerLimited(1, 1);
-                TraceabilityPredicate maint = autoAbilities(true, false, false)
-                        .setMaxGlobalLimited(1);
-                var symbols = Symbols.create()
-                        .where('S', Predicates.controller(definition))
-                        .wherePart('Y', blocks(CASING_STAINLESS_CLEAN.get())
-                                .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
-                                .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1)
-                                        .setMaxGlobalLimited(2))
-                                .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))
-                                .or(maint))
-                        .where('Z', blocks(CASING_STAINLESS_CLEAN.get())
-                                .or(exportPredicate)
-                                .or(maint))
-                        .where('X', blocks(CASING_STAINLESS_CLEAN.get()).or(exportPredicate))
-                        .where('#', Predicates.air());
-                var base = Piece.start(RIGHT, BACK, UP)
-                        .aisle("YSY", "YYY", "YYY")
-                        .aisle("ZZZ", "Z#Z", "ZZZ")
-                        .portAfter(DistillationTowerMachine.LAYER_OUT)
-                        .build();
-                var layer = Piece.start(RIGHT, BACK, UP)
-                        .aisle("XXX", "X#X", "XXX")
-                        .portBefore(DistillationTowerMachine.LAYER_IN)
-                        .portAfter(DistillationTowerMachine.LAYER_OUT)
-                        .build();
-                var top = Piece.start(RIGHT, BACK, UP)
-                        .aisle("XXX", "XXX", "XXX")
-                        .portBefore(DistillationTowerMachine.LAYER_IN)
-                        .build();
-                return Structure.root(base)
-                        .symbols(symbols)
-                        .atPort(DistillationTowerMachine.LAYER_OUT, Slot.chain(layer, DistillationTowerMachine.LAYER_IN,
-                                DistillationTowerMachine.LAYER_OUT, DistillationTowerMachine.LAYER_IN)
-                                .count(DistillationTowerMachine.LAYERS, 0, 10)
-                                .atPort(DistillationTowerMachine.LAYER_OUT,
-                                        Slot.one(top, DistillationTowerMachine.LAYER_IN)))
-                        .build();
-            })
             .allowExtendedFacing(false)
             .workableCasingRenderer(GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
                     GTCEu.id("block/multiblock/distillation_tower"))
@@ -385,7 +393,8 @@ public class GTMultiMachines {
             .multiblock("vacuum_freezer", WorkableElectricMultiblockMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.VACUUM_RECIPES)
-            .recipeModifiers(RecipeModifier.OVERCLOCKING)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.OVERCLOCKING))
             .appearanceBlock(CASING_ALUMINIUM_FROSTPROOF)
             .structure(definition -> {
                 var symbols = Symbols.create()
@@ -409,7 +418,8 @@ public class GTMultiMachines {
             .multiblock("assembly_line", AssemblyLineMachine::new)
             .allRotation()
             .recipeType(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
-            .recipeModifiers(RecipeModifier.OVERCLOCKING)
+            .configureProfile(builder -> builder
+                    .recipeModifiers(RecipeModifier.OVERCLOCKING))
             .appearanceBlock(CASING_STEEL_SOLID)
             .structure(definition -> {
                 var symbols = Symbols.create()
@@ -488,23 +498,24 @@ public class GTMultiMachines {
             .allRotation()
             .appearanceBlock(CASING_BRONZE_BRICKS)
             .recipeType(GTRecipeTypes.MACERATOR_RECIPES)
-            .recipeModifier(SteamParallelMultiblockMachine::recipeModifier)
+            .configureProfile(builder -> builder
+                    .recipeModifier(SteamParallelMultiblockMachine::recipeModifier)
+                    .structure(definition -> {
+                        var symbols = Symbols.create()
+                                .where('S', Predicates.controller(definition))
+                                .where('#', Predicates.air())
+                                .wherePart('X', blocks(CASING_BRONZE_BRICKS.get()).setMinGlobalLimited(14)
+                                        .or(Predicates.abilities(PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
+                                        .or(Predicates.abilities(PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1))
+                                        .or(Predicates.abilities(PartAbility.STEAM).setExactLimit(1)));
+                        var piece = Piece.start(LEFT, UP, FRONT)
+                                .aisle("XXX", "XXX", "XXX")
+                                .aisle("XXX", "X#X", "XXX")
+                                .aisle("XXX", "XSX", "XXX")
+                                .build();
+                        return Structure.root(piece).symbols(symbols).build();
+                    }))
             .addOutputLimit(ItemRecipeInfo.INSTANCE, 1)
-            .structure(definition -> {
-                var symbols = Symbols.create()
-                        .where('S', Predicates.controller(definition))
-                        .where('#', Predicates.air())
-                        .wherePart('X', blocks(CASING_BRONZE_BRICKS.get()).setMinGlobalLimited(14)
-                                .or(Predicates.abilities(PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
-                                .or(Predicates.abilities(PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1))
-                                .or(Predicates.abilities(PartAbility.STEAM).setExactLimit(1)));
-                var piece = Piece.start(LEFT, UP, FRONT)
-                        .aisle("XXX", "XXX", "XXX")
-                        .aisle("XXX", "X#X", "XXX")
-                        .aisle("XXX", "XSX", "XXX")
-                        .build();
-                return Structure.root(piece).symbols(symbols).build();
-            })
             .workableCasingRenderer(GTCEu.id("block/casings/solid/machine_casing_bronze_plated_bricks"),
                     GTCEu.id("block/multiblock/steam_grinder"))
             .register();
@@ -514,24 +525,25 @@ public class GTMultiMachines {
             .allRotation()
             .appearanceBlock(CASING_BRONZE_BRICKS)
             .recipeType(GTRecipeTypes.FURNACE_RECIPES)
-            .recipeModifier(SteamParallelMultiblockMachine::recipeModifier)
-            .structure(definition -> {
-                var symbols = Symbols.create()
-                        .where('S', Predicates.controller(definition))
-                        .where('#', Predicates.air())
-                        .where(' ', Predicates.any())
-                        .wherePart('X', blocks(CASING_BRONZE_BRICKS.get()).setMinGlobalLimited(6)
-                                .or(Predicates.abilities(PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
-                                .or(Predicates.abilities(PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1)))
-                        .where('F', blocks(FIREBOX_BRONZE.get())
-                                .or(Predicates.abilities(PartAbility.STEAM).setExactLimit(1)));
-                var piece = Piece.start(LEFT, UP, FRONT)
-                        .aisle("FFF", "XXX", " X ")
-                        .aisle("FFF", "X#X", " X ")
-                        .aisle("FFF", "XSX", " X ")
-                        .build();
-                return Structure.root(piece).symbols(symbols).build();
-            })
+            .configureProfile(builder -> builder
+                    .recipeModifier(SteamParallelMultiblockMachine::recipeModifier)
+                    .structure(definition -> {
+                        var symbols = Symbols.create()
+                                .where('S', Predicates.controller(definition))
+                                .where('#', Predicates.air())
+                                .where(' ', Predicates.any())
+                                .wherePart('X', blocks(CASING_BRONZE_BRICKS.get()).setMinGlobalLimited(6)
+                                        .or(Predicates.abilities(PartAbility.STEAM_IMPORT_ITEMS).setPreviewCount(1))
+                                        .or(Predicates.abilities(PartAbility.STEAM_EXPORT_ITEMS).setPreviewCount(1)))
+                                .where('F', blocks(FIREBOX_BRONZE.get())
+                                        .or(Predicates.abilities(PartAbility.STEAM).setExactLimit(1)));
+                        var piece = Piece.start(LEFT, UP, FRONT)
+                                .aisle("FFF", "XXX", " X ")
+                                .aisle("FFF", "X#X", " X ")
+                                .aisle("FFF", "XSX", " X ")
+                                .build();
+                        return Structure.root(piece).symbols(symbols).build();
+                    }))
             .renderer(() -> new LargeBoilerRenderer(GTCEu.id("block/casings/solid/machine_casing_bronze_plated_bricks"),
                     BoilerFireboxType.BRONZE_FIREBOX,
                     GTCEu.id("block/multiblock/steam_oven")))

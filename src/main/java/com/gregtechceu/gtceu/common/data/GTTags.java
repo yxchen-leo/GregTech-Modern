@@ -28,7 +28,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
-import appeng.hooks.IAEFluid;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectFunction;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceFunction;
@@ -154,26 +153,14 @@ public class GTTags {
             tagList.add(makeTagEntry(CustomTags.MINEABLE_WITH_CONFIG_VALID_PICKAXE_WIRE_CUTTER));
         }
         var fluidTags = DYNAMIC_TAG_CACHE.computeIfAbsent(BuiltInRegistries.FLUID, path -> new O2OOpenCacheHashMap<>());
-        for (Material material : GTRegistries.MATERIALS.values()) {
-            FluidProperty property = material.getProperty(PropertyKey.FLUID);
-            if (property == null) continue;
-            for (FluidStorageKey key : FluidStorageKey.allKeys()) {
-                Fluid fluid = property.get(key);
-                if (fluid == null) continue;
-                ItemMaterialData.FLUID_MATERIAL.put(((IAEFluid) fluid).ae2$getUid(), material);
-                TagLoader.EntryWithSource entry = makeFluidEntry(fluid);
-                FluidState state;
-                if (fluid instanceof GTFluid gtFluid) {
-                    state = gtFluid.getState();
-                } else {
-                    state = key.getDefaultFluidState();
-                }
-                fluidTags.computeIfAbsent(state.getTagKey().location(), path -> new ArrayList<>()).add(entry);
-                if (key.getExtraTag() != null) {
-                    fluidTags.computeIfAbsent(key.getExtraTag().location(), path -> new ArrayList<>()).add(entry);
-                }
+        ItemMaterialData.indexFluidMaterials((key, fluid) -> {
+            var entry = makeFluidEntry(fluid);
+            FluidState state = fluid instanceof GTFluid gtFluid ? gtFluid.getState() : key.getDefaultFluidState();
+            fluidTags.computeIfAbsent(state.getTagKey().location(), path -> new ArrayList<>()).add(entry);
+            if (key.getExtraTag() != null) {
+                fluidTags.computeIfAbsent(key.getExtraTag().location(), path -> new ArrayList<>()).add(entry);
             }
-        }
+        });
     }
 
     public void addItemEntry(ItemLike item, ResourceLocation tagLocation) {

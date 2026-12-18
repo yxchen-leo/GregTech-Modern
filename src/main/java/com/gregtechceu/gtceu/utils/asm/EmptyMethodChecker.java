@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.utils.asm;
 
+import com.gregtechceu.gtceu.GTCEu;
+
 import org.objectweb.asm.*;
 
 import java.io.IOException;
@@ -8,21 +10,15 @@ import java.lang.reflect.Method;
 public class EmptyMethodChecker extends ClassVisitor {
 
     public static boolean hasMethodBody(Method method) {
-        return hasMethodBody(method.getDeclaringClass(),
-                method.getName(),
-                method.getParameterTypes());
-    }
-
-    private static boolean hasMethodBody(Class<?> clazz, String methodName, Class<?>... parameterTypes) {
-        try {
-            var classStream = clazz.getClassLoader().getResourceAsStream(clazz.getName().replace('.', '/') + ".class");
+        Class<?> owner = method.getDeclaringClass();
+        try (var classStream = owner.getResourceAsStream("/" + owner.getName().replace('.', '/') + ".class")) {
             if (classStream == null) return false;
             var classReader = new ClassReader(classStream);
-            var analyzer = new EmptyMethodChecker(methodName, getMethodDescriptor(parameterTypes));
+            var analyzer = new EmptyMethodChecker(method.getName(), getMethodDescriptor(method.getParameterTypes()));
             classReader.accept(analyzer, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             return analyzer.methodFound && analyzer.hasMethodBody;
         } catch (IOException e) {
-            e.printStackTrace();
+            GTCEu.LOGGER.warn("Could not read bytecode for {}", method, e);
             return false;
         }
     }

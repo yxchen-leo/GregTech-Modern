@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.recipe.ingredient;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.recipe.content.FluidTagNbtIngredient;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.transfer.key.Keys;
 import com.gregtechceu.gtceu.utils.GTUtil;
@@ -83,18 +84,16 @@ public class FluidContainerIngredient extends Ingredient {
             json.addProperty("empty", true);
             return json;
         }
-        var display = ingredient.displayKey() instanceof AEFluidKey fluidKey ? fluidKey : null;
         if (ingredient.tagKey() != null) {
             json.addProperty("tag", ingredient.tagKey().location().toString());
-        } else if (display != null) {
+            if (ingredient instanceof FluidTagNbtIngredient predicate) json.addProperty("nbt", predicate.nbt.getAsString());
+        } else if (ingredient.displayKey() instanceof AEFluidKey display) {
             json.addProperty("fluid", GTUtil.FLUID_ID.apply(display.getFluid()).toString());
+            if (ingredient.kind() != KeyIngredient.BASE && display.getTag() != null) json.addProperty("nbt", display.getTag().getAsString());
         } else {
             throw new IllegalStateException("Unknown fluid ingredient type");
         }
         json.addProperty("amount", amount);
-        if (ingredient.kind() != KeyIngredient.BASE && ingredient.kind() != KeyIngredient.TAG && display != null && display.getTag() != null) {
-            json.addProperty("nbt", display.getTag().getAsString());
-        }
         return json;
     }
 

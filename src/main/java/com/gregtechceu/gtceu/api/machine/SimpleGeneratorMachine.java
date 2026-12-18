@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.editor.EditableMachineUI;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
@@ -62,7 +63,16 @@ public class SimpleGeneratorMachine extends WorkableTieredMachine {
 
     @Override
     protected long getMaxInputOutputAmperage() {
-        return 1L;
+        return generatorAmperage(getTier());
+    }
+
+    public static int generatorAmperage(int tier) {
+        return MachinePolicy.INSTANCE.generatorAmperage(tier);
+    }
+
+    @Override
+    public long getOverclockVoltage() {
+        return GTValues.V[getTier()] * getMaxInputOutputAmperage();
     }
 
     @Override

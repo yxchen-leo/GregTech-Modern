@@ -27,7 +27,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,6 +46,7 @@ public class GTDynamicDataPack implements PackResources {
 
     protected static final ObjectSet<String> SERVER_DOMAINS = new OpenCacheHashSet<>();
     protected static final GTDynamicPackContents CONTENTS = new GTDynamicPackContents();
+    private static volatile GTDynamicPackContents nativeRecipes = new GTDynamicPackContents();
     private static final Pattern PATTERN = Pattern.compile("\\W");
 
     private final String name;
@@ -68,20 +68,31 @@ public class GTDynamicDataPack implements PackResources {
         CONTENTS.clearData();
     }
 
+    static void setNativeRecipes(GTDynamicPackContents contents) {
+        nativeRecipes = contents;
+    }
+
+    private static boolean nativeRecipeFiltered(ResourceLocation location) {
+        String path = location.getPath();
+        return GTRecipes.RECIPE_FILTERS.contains(GTUtil.getResourceLocation(location.getNamespace(),
+                path.substring("recipes/".length(), path.length() - ".json".length())));
+    }
+
     public static void addRecipe(FinishedRecipe recipe) {
         var bytes = recipe.serializeRecipe().toString().getBytes(StandardCharsets.UTF_8);
-        CONTENTS.addToData(getRecipeLocation(recipe.getId()), bytes);
+        addData(getRecipeLocation(recipe.getId()), bytes);
     }
 
     public static void addJsonRecipe(ResourceLocation id, String json) {
-        CONTENTS.addToData(getRecipeLocation(id), json.getBytes(StandardCharsets.UTF_8));
+        addJsonData(getRecipeLocation(id), json);
     }
 
     public static void addJsonData(ResourceLocation location, String json) {
-        CONTENTS.addToData(location, json.getBytes(StandardCharsets.UTF_8));
+        addData(location, json.getBytes(StandardCharsets.UTF_8));
     }
 
     public static void addData(ResourceLocation location, byte[] data) {
+        SERVER_DOMAINS.add(location.getNamespace());
         CONTENTS.addToData(location, data);
     }
 
@@ -95,21 +106,13 @@ public class GTDynamicDataPack implements PackResources {
      */
     @ApiStatus.Internal
     public static void writeJson(ResourceLocation id, @Nullable String subdir, Path parent, JsonElement json) {
+        Path namespace = parent.resolve(id.getNamespace());
+        Path file = subdir == null ? namespace.resolve(id.getPath()) : namespace.resolve(subdir).resolve(id.getPath() + ".json");
         try {
-            Path file;
-            if (subdir != null) {
-                // assume JSON
-                file = parent.resolve(id.getNamespace()).resolve(subdir).resolve(id.getPath() + ".json");
-            } else {
-                // assume the file type is also appended if a full path is given.
-                file = parent.resolve(id.getNamespace()).resolve(id.getPath());
-            }
             Files.createDirectories(file.getParent());
-            try (OutputStream output = Files.newOutputStream(file)) {
-                output.write(json.toString().getBytes());
-            }
+            Files.writeString(file, json.toString(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            e.printStackTrace();
+            GTCEu.LOGGER.error("Could not write dynamic data to {}", file, e);
         }
     }
 
@@ -126,7 +129,10 @@ public class GTDynamicDataPack implements PackResources {
     @Override
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
         if (type == PackType.SERVER_DATA) {
-            return CONTENTS.getResource(location);
+            var explicit = CONTENTS.getResource(location);
+            if (explicit != null) return explicit;
+            var nativeRecipe = nativeRecipes.getResource(location);
+            return nativeRecipe != null && !nativeRecipeFiltered(location) ? nativeRecipe : null;
         } else {
             return null;
         }
@@ -135,13 +141,19 @@ public class GTDynamicDataPack implements PackResources {
     @Override
     public void listResources(PackType packType, String namespace, String path, ResourceOutput resourceOutput) {
         if (packType == PackType.SERVER_DATA) {
+            nativeRecipes.listResources(namespace, path, (location, resource) -> {
+                if (!nativeRecipeFiltered(location) && CONTENTS.getResource(location) == null) resourceOutput.accept(location, resource);
+            });
             CONTENTS.listResources(namespace, path, resourceOutput);
         }
     }
 
     @Override
     public Set<String> getNamespaces(PackType type) {
-        return type == PackType.SERVER_DATA ? SERVER_DOMAINS : Collections.emptySet();
+        if (type != PackType.SERVER_DATA) return Collections.emptySet();
+        var domains = Sets.newHashSet(SERVER_DOMAINS);
+        GTRecipes.RECIPE_MAP.keySet().forEach(id -> domains.add(id.getNamespace()));
+        return domains;
     }
 
     @Nullable

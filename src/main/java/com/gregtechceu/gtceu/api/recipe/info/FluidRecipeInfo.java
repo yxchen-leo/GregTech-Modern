@@ -100,7 +100,7 @@ public final class FluidRecipeInfo extends ContentRecipeInfo {
                 tank.setXEIChance((float) recipe.chanceFunction.getBoostedChance(chance, boost, recipeTier, chanceTier) / ContentList.MAX_CHANCE);
                 tank.setOnAddedTooltips((w, tooltips) -> {
                     if (!isXEI && display instanceof AEFluidKey fluidKey) {
-                        TooltipsHandler.appendFluidTooltips(fluidKey.getReadOnlyStack(), tooltips::add, TooltipFlag.NORMAL);
+                        TooltipsHandler.appendFluidTooltips(fluidKey.toStack(1), tooltips::add, TooltipFlag.NORMAL);
                     }
                     GTRecipeWidget.appendChanceTooltips(io, chance, boost, tooltips, recipeTier, chanceTier, recipe.chanceFunction);
                 });

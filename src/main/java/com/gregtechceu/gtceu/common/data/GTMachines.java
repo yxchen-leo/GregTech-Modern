@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.addon.IGTAddon;
+import com.gregtechceu.gtceu.api.addon.MachineRegistration;
 import com.gregtechceu.gtceu.api.block.SuperStorageBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IMiner;
@@ -16,7 +17,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
 import com.gregtechceu.gtceu.api.machine.steam.SteamBoilerMachine;
 import com.gregtechceu.gtceu.api.recipe.info.ItemRecipeInfo;
-import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
@@ -207,7 +207,8 @@ public class GTMachines {
     public static final MachineDefinition[] FORMING_PRESS = registerSimpleMachines("forming_press",
             GTRecipeTypes.FORMING_PRESS_RECIPES);
     public static final MachineDefinition[] LATHE = registerSimpleMachines("lathe", GTRecipeTypes.LATHE_RECIPES);
-    public static final MachineDefinition[] SCANNER = registerSimpleMachines("scanner", GTRecipeTypes.SCANNER_RECIPES);
+    public static final MachineDefinition[] SCANNER = registerSimpleMachines("scanner", GTRecipeTypes.SCANNER_RECIPES, defaultTankSizeFunction,
+            MachineRegistration.INSTANCE::scanner, ELECTRIC_TIERS);
     public static final MachineDefinition[] MIXER = registerSimpleMachines("mixer", GTRecipeTypes.MIXER_RECIPES,
             hvCappedTankSizeFunction);
     public static final MachineDefinition[] ORE_WASHER = registerSimpleMachines("ore_washer",
@@ -236,7 +237,7 @@ public class GTMachines {
                         case 3 -> 3;
                         default -> 4;
                     })
-                    .recipeModifier(RecipeModifier.OVERCLOCKING)
+                    .recipeModifier(MachineRegistration.INSTANCE.overclock())
                     .workableTieredHullRenderer(GTCEu.id("block/machines/macerator"))
                     .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64,
                             GTRecipeTypes.MACERATOR_RECIPES, defaultTankSizeFunction.applyAsInt(tier), true))
@@ -251,7 +252,7 @@ public class GTMachines {
                             GTRecipeTypes.ROCK_BREAKER_RECIPES))
                     .nonYAxisRotation()
                     .recipeType(GTRecipeTypes.ROCK_BREAKER_RECIPES)
-                    .recipeModifier(RecipeModifier.OVERCLOCKING)
+                    .recipeModifier(MachineRegistration.INSTANCE.overclock())
                     .workableTieredHullRenderer(GTCEu.id("block/machines/rock_crusher"))
                     .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64,
                             GTRecipeTypes.ROCK_BREAKER_RECIPES, defaultTankSizeFunction.applyAsInt(tier), true))
@@ -259,16 +260,16 @@ public class GTMachines {
                     .register(),
             ELECTRIC_TIERS);
     public static final MachineDefinition[] AIR_SCRUBBER = registerTieredMachines("air_scrubber",
-            AirScrubberMachine::new, (tier, builder) -> builder
+            MachineRegistration.INSTANCE::scrubber, (tier, builder) -> MachineRegistration.INSTANCE.scrubberTips(tier, builder
                     .langValue("%s Air Scrubber%s".formatted(VLVH[tier], VLVT[tier]))
                     .editableUI(SimpleTieredMachine.EDITABLE_UI_CREATOR.apply(GTCEu.id("air_scrubber"),
                             GTRecipeTypes.AIR_SCRUBBER_RECIPES))
                     .nonYAxisRotation()
                     .recipeType(GTRecipeTypes.AIR_SCRUBBER_RECIPES)
-                    .recipeModifier(RecipeModifier.OVERCLOCKING)
+                    .recipeModifier(MachineRegistration.INSTANCE.overclock())
                     .workableTieredHullRenderer(GTCEu.id("block/machines/air_scrubber"))
                     .tips(workableTiered(tier, GTValues.V[tier], GTValues.V[tier] * 64,
-                            GTRecipeTypes.AIR_SCRUBBER_RECIPES, defaultTankSizeFunction.applyAsInt(tier), true))
+                            GTRecipeTypes.AIR_SCRUBBER_RECIPES, defaultTankSizeFunction.applyAsInt(tier), true)))
                     .tips(explosion())
                     .register(),
             LOW_TIERS);
@@ -429,7 +430,7 @@ public class GTMachines {
                     .tips(Tips.feature(Component.translatable("gtceu.machine.buffer.tooltip")), Tips.stat(Component.translatable("gtceu.universal.tooltip.item_storage_capacity", BufferMachine.getInventorySize(tier))),
                             Tips.stat(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity_mult", BufferMachine.getTankSize(tier), FormattingUtil.formatNumbers(FluidHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)))))
                     .register(),
-            tiersBetween(LV, MAX));
+            tiersBetween(LV, GTCEuAPI.isHighTier() ? MAX : UHV));
 
     public static final BiConsumer<ItemStack, List<Component>> CREATIVE_TOOLTIPS = (stack, list) -> list.add(
             Tips.requirement(Component.translatable("gtceu.creative_tooltip.1")
@@ -687,7 +688,7 @@ public class GTMachines {
             GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
 
     public static final MachineDefinition[] MUFFLER_HATCH = registerTieredMachines("muffler_hatch",
-            MufflerPartMachine::new,
+            MachineRegistration.INSTANCE::muffler,
             (tier, builder) -> builder
                     .langValue("Muffler Hatch " + VNF[tier])
                     .allRotation()
@@ -823,7 +824,7 @@ public class GTMachines {
                             Tips.stat(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity_mult", tier, FormattingUtil.formatNumbers(DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)))),
                             Tips.stat(Component.translatable("gtceu.part_sharing.enabled")))
                     .register(),
-            GTValues.tiersBetween(LV, MAX));
+            GTValues.tiersBetween(LV, GTCEuAPI.isHighTier() ? MAX : UHV));
 
     public static final MachineDefinition[] DUAL_EXPORT_HATCH = registerTieredMachines(
             "dual_output_hatch",
@@ -838,7 +839,7 @@ public class GTMachines {
                             Tips.stat(Component.translatable("gtceu.universal.tooltip.fluid_storage_capacity_mult", tier, FormattingUtil.formatNumbers(DualHatchPartMachine.getTankCapacity(DualHatchPartMachine.INITIAL_TANK_CAPACITY, tier)))),
                             Tips.stat(Component.translatable("gtceu.part_sharing.enabled")))
                     .register(),
-            GTValues.tiersBetween(LV, MAX));
+            GTValues.tiersBetween(LV, GTCEuAPI.isHighTier() ? MAX : UHV));
 
     public static final MachineDefinition[] DIODE = registerTieredMachines("diode",
             DiodePartMachine::new,

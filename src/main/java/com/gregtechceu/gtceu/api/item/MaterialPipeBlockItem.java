@@ -21,12 +21,17 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MaterialPipeBlockItem extends PipeBlockItem implements IItemRendererProvider {
 
     public MaterialPipeBlockItem(MaterialPipeBlock block, Properties properties) {
-        super(block, properties);
+        super(block, block.material.applyItemRarity(properties));
     }
 
     @Override
     public MaterialPipeBlock getBlock() {
         return (MaterialPipeBlock) super.getBlock();
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return getBlock().material.hasItemGlint() || super.isFoil(stack);
     }
 
     @OnlyIn(Dist.CLIENT)

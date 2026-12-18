@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine.feature;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -37,7 +38,7 @@ public interface IExplosionMachine extends IMachineFeature {
                     }
                 }
             }
-            if (GTValues.RNG.nextInt(10) == 0) {
+            if (GTValues.RNG.nextInt(10) == 0 && !MachinePolicy.INSTANCE.isRainProtected(self())) {
                 if (level.isRainingAt(pos) || level.isRainingAt(pos.east()) || level.isRainingAt(pos.west()) ||
                         level.isRainingAt(pos.north()) || level.isRainingAt(pos.south())) {
                     if (level.isThundering() && GTValues.RNG.nextInt(3) == 0) {

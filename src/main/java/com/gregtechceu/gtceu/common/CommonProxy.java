@@ -80,8 +80,10 @@ public class CommonProxy {
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         eventBus.register(this);
         GTRegistration.REGISTRATE.registerEventListeners(eventBus);
+        AddonFinder.getAddons().forEach(addon -> addon.registerEventListeners(eventBus));
         initDataSync();
         ConfigHolder.init();
+        GTCEuAPI.materialManager = GTRegistries.MATERIALS;
         GTCEuAPI.initializeHighTier();
         if (GTCEu.isDev()) {
             ConfigHolder.INSTANCE.recipes.generateLowQualityGems = true;
@@ -131,6 +133,7 @@ public class CommonProxy {
         GTItems.init();
         GTDimensionMarkers.init();
         WaypointManager.init();
+        AddonFinder.getAddons().forEach(IGTAddon::initializeAddon);
 
         GregTechDatagen.init();
 
@@ -148,6 +151,8 @@ public class CommonProxy {
         FusionReactorMachine.registerFusionTier(GTValues.LuV, " (MKI)");
         FusionReactorMachine.registerFusionTier(GTValues.ZPM, " (MKII)");
         FusionReactorMachine.registerFusionTier(GTValues.UV, " (MKIII)");
+        FusionReactorMachine.registerFusionTier(GTValues.UHV, " (MKIV)");
+        FusionReactorMachine.registerFusionTier(GTValues.UEV, " (MKV)");
     }
 
     private static void initMaterials() {
@@ -158,6 +163,7 @@ public class CommonProxy {
         GTMaterials.init();
         AddonFinder.getAddons().forEach(IGTAddon::registerMaterials);
         materials.close();
+        AddonFinder.getAddons().forEach(IGTAddon::modifyMaterialsAfterRegistration);
         AlloyBlastPropertyAddition.addAlloyBlastProperties();
         materials.lock();
     }
@@ -174,8 +180,10 @@ public class CommonProxy {
         GTRecipes.recipeAddition();
         GTRegistries.ORE_VEINS.unfreeze();
         GTOres.init();
+        AddonFinder.getAddons().forEach(IGTAddon::registerOreVeins);
         GTRegistries.ORE_VEINS.freeze();
         GTRegistries.BEDROCK_FLUID_DEFINITIONS.unfreeze();
+        AddonFinder.getAddons().forEach(IGTAddon::registerBedrockFluids);
         GTRegistries.BEDROCK_FLUID_DEFINITIONS.freeze();
         event.enqueueWork(() -> {
             CraftingHelper.register(FluidContainerIngredient.TYPE, FluidContainerIngredient.SERIALIZER);
@@ -214,6 +222,7 @@ public class CommonProxy {
         WailaDisplaySyncData.init();
         GTDataFixer.registerCodecs();
         KeyCodecs.register();
+        AddonFinder.getAddons().forEach(IGTAddon::registerStorageSettings);
         // TipContents 是 GTM 自己的内容类型，原版与库都不认识它；注册之后二进制组件编码才能把带角色的
         // 提示行写进网络包（存盘走原版 JSON，仍然不支持）
         ComponentStreamCodecs.register(TipContents.class, TipContents.STREAM_CODEC);

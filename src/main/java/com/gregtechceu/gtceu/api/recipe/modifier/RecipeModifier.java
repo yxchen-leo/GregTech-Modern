@@ -235,6 +235,20 @@ public interface RecipeModifier extends IRecipeInfo {
     }
 
     static @Nullable GTRecipe overclocking(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipe recipe, boolean batchEnabled, int limitDuration, int maxOverclockCount, long recipeVoltage, long maxVoltage, double durationMultiplier, double durationFactor) {
+        return overclocking(holder, unit, recipe, batchEnabled, limitDuration, maxOverclockCount,
+                recipeVoltage, maxVoltage, durationMultiplier, durationFactor, true);
+    }
+
+    /** GTO cross-recipe controllers without a thread hatch admit only complete overclock steps. */
+    static @Nullable GTRecipe overclockingWholeSteps(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipe recipe, double durationFactor) {
+        if (!(holder instanceof IOverclockMachine machine)) return recipe;
+        return overclocking(holder, unit, recipe, holder instanceof IWorkableMultiController multi && multi.isBatchEnabled(),
+                machine.getOverclockLimit(), machine.getOverclockCountLimit(), recipe.getInputEUt(), machine.getOverclockVoltage(), 1, durationFactor, false);
+    }
+
+    private static @Nullable GTRecipe overclocking(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipe recipe, boolean batchEnabled,
+                                                   int limitDuration, int maxOverclockCount, long recipeVoltage, long maxVoltage, double durationMultiplier,
+                                                   double durationFactor, boolean useRemainingCapacity) {
         long maxContentMultiplier = 0;
         long contentMultiplier = 1;
         double duration = recipe.duration * durationMultiplier;
@@ -253,6 +267,7 @@ public interface RecipeModifier extends IRecipeInfo {
                     }
                     final long parallel = contentMultiplier * parallelFactor;
                     if (parallel > maxContentMultiplier) {
+                        if (!useRemainingCapacity) break;
                         final long target = compensationTarget(recipeVoltage, maxVoltage, contentMultiplier, maxContentMultiplier);
                         if (target > contentMultiplier) {
                             recipeVoltage = scaleCompensationCost(recipeVoltage, contentMultiplier, target);

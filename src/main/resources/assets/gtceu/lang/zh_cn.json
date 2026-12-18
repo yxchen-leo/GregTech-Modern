@@ -3815,7 +3815,7 @@
     "gtceu.multiblock.large_boiler.throttle.label": "节流（%%）",
     "gtceu.multiblock.large_boiler.throttle.tooltip": "锅炉可以节流，以减少燃料消耗与蒸汽产出，并且不损失效率，不影响加热时间。",
     "gtceu.multiblock.large_boiler.throttle_modify": "修改节流：",
-    "gtceu.multiblock.large_chemical_reactor.description": "大型化学反应釜能够以 100% 的能效进行化学反应。超频将使得处理速度与耗能提升 4 倍。该多方块结构需要在中心位置的聚四氟乙烯管道方块旁放置 1 个白铜线圈方块。",
+    "gtceu.multiblock.large_chemical_reactor.description": "大型化学反应釜也能运行小型化学反应釜的配方。在中央聚四氟乙烯管道方块旁放置一个加热线圈。每次无损超频使速度和功率均变为原来的四倍。",
     "gtceu.multiblock.large_combustion_engine.boost_disallowed": "§b升级你的动力仓以激活氧气促燃",
     "gtceu.multiblock.large_combustion_engine.description": "大型内燃引擎是一种产出§5EV§r能量的多方块结构，工作方式与内燃发电机类似。",
     "gtceu.multiblock.large_combustion_engine.liquid_oxygen_amount": "液氧存量：%sL",

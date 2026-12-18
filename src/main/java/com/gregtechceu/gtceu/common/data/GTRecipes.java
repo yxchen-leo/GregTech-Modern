@@ -1,9 +1,12 @@
 package com.gregtechceu.gtceu.common.data;
 
+import com.gregtechceu.gtceu.api.addon.AddonFinder;
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.data.pack.GTDynamicDataPack;
 import com.gregtechceu.gtceu.data.recipe.MaterialInfoLoader;
 import com.gregtechceu.gtceu.data.recipe.configurable.RecipeAddition;
 import com.gregtechceu.gtceu.data.recipe.configurable.RecipeRemoval;
@@ -37,6 +40,10 @@ public class GTRecipes {
      * to respond to a config option in ConfigHolder.
      */
     public static void recipeAddition() {
+        RecipePolicy.INSTANCE.loadRecipes(GTRecipes::loadNativeRecipes);
+    }
+
+    private static void loadNativeRecipes() {
         ComposterRecipes.addComposterRecipes(ComposterBlock.COMPOSTABLES::put);
 
         // Decomposition info loading
@@ -84,6 +91,7 @@ public class GTRecipes {
 
         // Config-dependent recipes
         RecipeAddition.init();
+        AddonFinder.getAddons().forEach(addon -> addon.addRecipes(GTDynamicDataPack.CONSUMER));
 
         // Must run recycling recipes very last
         RecyclingRecipes.init();
@@ -97,5 +105,6 @@ public class GTRecipes {
     public static void recipeRemoval() {
         RECIPE_FILTERS.clear();
         RecipeRemoval.init(RECIPE_FILTERS::add);
+        AddonFinder.getAddons().forEach(addon -> addon.removeRecipes(RECIPE_FILTERS::add));
     }
 }

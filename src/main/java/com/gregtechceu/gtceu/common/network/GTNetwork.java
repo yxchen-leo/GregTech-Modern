@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.common.network;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.addon.AddonFinder;
+import com.gregtechceu.gtceu.api.addon.IGTAddon;
 import com.gregtechceu.gtceu.common.network.packets.*;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockFluid;
 import com.gregtechceu.gtceu.common.network.packets.prospecting.SPacketProspectBedrockOre;
@@ -28,5 +30,6 @@ public class GTNetwork {
         NETWORK.registerS2C(SCPacketUpdateActiveBlock.class);
         NETWORK.registerS2C(SPacketCarriedStock.class);
         NETWORK.registerS2C(SPacketPartCells.class);
+        AddonFinder.getAddons().forEach(IGTAddon::registerNetworkPackets);
     }
 }

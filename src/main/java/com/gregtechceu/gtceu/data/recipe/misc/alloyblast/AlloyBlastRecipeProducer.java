@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.misc.alloyblast;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.BlastProperty;
@@ -70,10 +71,14 @@ public class AlloyBlastRecipeProducer {
     @SuppressWarnings("MethodMayBeStatic")
     @NotNull
     protected GTRecipeBuilder createBuilder(@NotNull BlastProperty property, @NotNull Material material) {
-        GTRecipeBuilder builder = GCYMRecipeTypes.ALLOY_BLAST_RECIPES.recipeBuilder(material.getName());
+        var type = RecipePolicy.INSTANCE.alloyBlastType(material, GCYMRecipeTypes.ALLOY_BLAST_RECIPES);
+        GTRecipeBuilder builder = type.recipeBuilder(material.getName());
         // apply the duration override
         int duration = property.getDurationOverride();
-        if (duration < 0) duration = Math.max(1, (int) (material.getMass() * property.getBlastTemperature() / 100L));
+        if (duration < 0) {
+            duration = Math.max(1, (int) (material.getMass() * property.getBlastTemperature() / 100L));
+            duration = RecipePolicy.INSTANCE.alloyBlastDuration(material, duration);
+        }
         builder.duration(duration);
 
         // apply the EUt override

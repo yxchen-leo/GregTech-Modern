@@ -2,13 +2,18 @@ package com.gregtechceu.gtceu.api.item;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MaterialPolicy;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.DustProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.armor.ArmorComponentItem;
+import com.gregtechceu.gtceu.api.item.component.ICustomRenderer;
 import com.gregtechceu.gtceu.client.renderer.item.TagPrefixItemRenderer;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
+
+import com.lowdragmc.lowdraglib.client.renderer.IItemRendererProvider;
+import com.lowdragmc.lowdraglib.client.renderer.IRenderer;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -29,7 +34,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class TagPrefixItem extends Item implements ITagPrefixItem {
+public class TagPrefixItem extends Item implements ITagPrefixItem, IItemRendererProvider {
+
+    @Nullable
+    private final ICustomRenderer customRenderer;
 
     @Override
     public TagPrefix getTagPrefix() {
@@ -45,12 +53,21 @@ public class TagPrefixItem extends Item implements ITagPrefixItem {
     public final Material material;
 
     public TagPrefixItem(Properties properties, TagPrefix tagPrefix, Material material) {
-        super(properties);
+        super(material.applyItemRarity(properties));
         this.tagPrefix = tagPrefix;
         this.material = material;
         if (GTCEu.isClientSide()) {
             TagPrefixItemRenderer.create(this, tagPrefix.materialIconType(), material.getMaterialIconSet());
         }
+        customRenderer = GTCEu.isClientSide() ? MaterialPolicy.INSTANCE.renderer(tagPrefix, material) : null;
+    }
+
+    @Override
+    @Nullable
+    public IRenderer getRenderer(ItemStack stack) {
+        // LDLib checks the guard while drawing, but ItemModelShaper also asks for a renderer
+        // when looking up the original model. Returning one there would hide the material itself.
+        return customRenderer == null || IItemRendererProvider.disabled.get() ? null : customRenderer.getRenderer();
     }
 
     @Override
@@ -93,6 +110,11 @@ public class TagPrefixItem extends Item implements ITagPrefixItem {
             return tagPrefix.getDisplayName().apply(material);
         }
         return ITagPrefixItem.super.getName(stack);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return MaterialPolicy.INSTANCE.glow(material) || super.isFoil(stack);
     }
 
     @Override

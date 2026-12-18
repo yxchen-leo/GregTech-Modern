@@ -1,8 +1,5 @@
 repositories {
     mavenLocal()
-    flatDir {
-        dir "libs"
-    }
     mavenCentral()
 
     maven { url = 'https://gtodyssey.com/maven/releases' }

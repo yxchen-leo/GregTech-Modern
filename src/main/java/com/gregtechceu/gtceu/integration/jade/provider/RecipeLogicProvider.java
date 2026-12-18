@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.ParallelRecipeView;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.steam.SimpleSteamMachine;
@@ -70,6 +71,9 @@ public class RecipeLogicProvider extends CapabilityBlockProvider<RecipeLogic> {
 
             recipeInfo.putLong("EUt", EUt);
             recipeInfo.putBoolean("isInput", isInput);
+        } else if (capability.machine instanceof ParallelRecipeView machine && machine.hasActiveRecipes()) {
+            recipeInfo.putLong("EUt", machine.activeEnergyPerTick());
+            recipeInfo.putBoolean("isInput", true);
         }
 
         if (!recipeInfo.isEmpty()) {

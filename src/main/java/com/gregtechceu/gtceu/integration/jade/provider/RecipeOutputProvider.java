@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.integration.jade.provider;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.addon.ParallelRecipeView;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -27,8 +28,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
+import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
@@ -55,40 +58,55 @@ public class RecipeOutputProvider extends CapabilityBlockProvider<RecipeLogic> {
 
     @Override
     protected void write(CompoundTag data, RecipeLogic recipeLogic) {
-        if (recipeLogic.isWorking()) {
-            data.putBoolean("Working", recipeLogic.isWorking());
-            var recipe = recipeLogic.getLastRecipe();
-            if (recipe != null) {
-                var itemContents = recipe.itemOutputs;
-                var fluidContents = recipe.fluidOutputs;
-
-                ListTag itemTags = new ListTag();
-                for (int i = 0; i < itemContents.size(); i++) {
-                    if (!(itemContents.ingredient(i).displayKey() instanceof AEItemKey key)) continue;
-                    var itemTag = new CompoundTag();
-                    GTUtil.saveItemStack(Keys.displayStack(key), itemTag);
-                    itemTag.putLong(AMOUNT, outputAmount(recipe, itemContents, i));
-                    itemTags.add(itemTag);
-                }
-
-                if (!itemTags.isEmpty()) {
-                    data.put("OutputItems", itemTags);
-                }
-
-                ListTag fluidTags = new ListTag();
-                for (int i = 0; i < fluidContents.size(); i++) {
-                    if (!(fluidContents.ingredient(i).displayKey() instanceof AEFluidKey key)) continue;
-                    var fluidTag = new CompoundTag();
-                    key.toStack(1).writeToNBT(fluidTag);
-                    fluidTag.putLong(AMOUNT, outputAmount(recipe, fluidContents, i));
-                    fluidTags.add(fluidTag);
-                }
-
-                if (!fluidTags.isEmpty()) {
-                    data.put("OutputFluids", fluidTags);
-                }
-            }
+        if (!recipeLogic.isWorking()) return;
+        data.putBoolean("Working", true);
+        var itemTags = new ListTag();
+        var fluidTags = new ListTag();
+        var recipe = recipeLogic.getLastRecipe();
+        if (recipe != null) {
+            writeContents(recipe, recipe.itemOutputs, itemTags, fluidTags);
+            writeContents(recipe, recipe.fluidOutputs, itemTags, fluidTags);
+        } else if (recipeLogic.machine instanceof ParallelRecipeView machine) {
+            // Group by resource and chance so independent outputs keep their probabilities.
+            var amounts = new Object2LongLinkedOpenHashMap<OutputKey>();
+            machine.forEachActiveRecipe(running -> {
+                collect(amounts, running, running.itemOutputs);
+                collect(amounts, running, running.fluidOutputs);
+            });
+            amounts.object2LongEntrySet().forEach(entry -> writeOutput(entry.getKey().key, entry.getLongValue(), itemTags, fluidTags));
         }
+        if (!itemTags.isEmpty()) data.put("OutputItems", itemTags);
+        if (!fluidTags.isEmpty()) data.put("OutputFluids", fluidTags);
+    }
+
+    private record OutputKey(AEKey key, int chance, int boost) {}
+
+    private static void collect(Object2LongLinkedOpenHashMap<OutputKey> amounts, GTRecipe recipe, ContentList contents) {
+        for (int i = 0; i < contents.size(); i++) {
+            var key = contents.ingredient(i).displayKey();
+            if (key == null) continue;
+            var output = new OutputKey(key, contents.chance(i), contents.boost(i));
+            long sum = amounts.getLong(output) + outputAmount(recipe, contents, i);
+            amounts.put(output, sum < 0 ? Long.MAX_VALUE : sum);
+        }
+    }
+
+    private static void writeContents(GTRecipe recipe, ContentList contents, ListTag itemTags, ListTag fluidTags) {
+        for (int i = 0; i < contents.size(); i++) {
+            writeOutput(contents.ingredient(i).displayKey(), outputAmount(recipe, contents, i), itemTags, fluidTags);
+        }
+    }
+
+    private static void writeOutput(AEKey key, long amount, ListTag items, ListTag fluids) {
+        var tag = new CompoundTag();
+        if (key instanceof AEItemKey item) {
+            GTUtil.saveItemStack(Keys.displayStack(item), tag);
+            items.add(tag);
+        } else if (key instanceof AEFluidKey fluid) {
+            fluid.toStack(1).writeToNBT(tag);
+            fluids.add(tag);
+        }
+        tag.putLong(AMOUNT, amount);
     }
 
     private static long outputAmount(GTRecipe recipe, ContentList contents, int i) {

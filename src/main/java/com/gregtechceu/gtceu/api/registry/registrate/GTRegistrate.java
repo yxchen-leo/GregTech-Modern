@@ -73,6 +73,10 @@ public class GTRegistrate extends Registrate {
         return new GTRegistrate(modId);
     }
 
+    public void registerRegistrate() {
+        registerEventListeners(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
+    }
+
     @Override
     public void registerEventListeners(IEventBus bus) {
         if (!registered.getAndSet(true)) {

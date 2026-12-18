@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.data.recipe.misc;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,7 +50,9 @@ public class FuelRecipes {
                 .duration(600 * 12)
                 .save();
 
+        // Index this steam fuel without deriving a second large-boiler recipe.
         STEAM_BOILER_RECIPES.recipeBuilder("creosote")
+                .onSave(GTRecipeTypes::indexSteamBoilerFuel)
                 .inputFluids(Creosote.getFluid(250))
                 .duration(600 * 12)
                 .save();

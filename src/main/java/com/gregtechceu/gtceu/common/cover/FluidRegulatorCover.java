@@ -74,7 +74,7 @@ public class FluidRegulatorCover extends PumpCover {
             if (fluidLeftToTransfer <= 0) break;
             AEFluidKey key = entry.getKey();
             if (!fluidKeyFilter.matches(key)) continue;
-            int supplyAmount = getFilteredFluidAmount(key.getReadOnlyStack());
+            int supplyAmount = getFilteredFluidAmount(key.toStack(1));
             // If the remaining transferrable amount in this operation is not enough to transfer the full stack size,
             // the remaining amount for this operation will be buffered and added to the next operation's maximum.
             if (fluidLeftToTransfer + fluidTransferBuffered < supplyAmount) {
@@ -99,7 +99,7 @@ public class FluidRegulatorCover extends PumpCover {
             if (fluidLeftToTransfer <= 0) break;
             AEFluidKey key = entry.getKey();
             if (!fluidKeyFilter.matches(key)) continue;
-            int amountToKeep = getFilteredFluidAmount(key.getReadOnlyStack());
+            int amountToKeep = getFilteredFluidAmount(key.toStack(1));
             long amountInDest = destination.count(key);
             if (amountInDest >= amountToKeep) continue;
             long toMove = Math.min(fluidLeftToTransfer, amountToKeep - amountInDest);

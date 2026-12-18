@@ -92,6 +92,7 @@ public class GTResearchMachines {
             })
             .sidedWorkableCasingRenderer("block/casings/hpca/advanced_computer_casing",
                     GTCEu.id("block/multiblock/research_station"))
+            .renderMultiblockXEIPreview(false)
             .register();
 
     public static final MachineDefinition OBJECT_HOLDER = REGISTRATE.machine("object_holder", ObjectHolderMachine::new)

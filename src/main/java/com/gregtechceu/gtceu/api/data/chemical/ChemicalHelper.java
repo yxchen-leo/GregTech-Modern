@@ -3,18 +3,13 @@ package com.gregtechceu.gtceu.api.data.chemical;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
-import com.gregtechceu.gtceu.api.data.tag.TagUtil;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
-import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.Holder;
@@ -36,7 +31,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -113,23 +107,7 @@ public class ChemicalHelper {
 
     @Nullable
     public static Material getMaterial(Fluid fluid) {
-        if (FLUID_MATERIAL.isEmpty()) {
-            Set<TagKey<Fluid>> allFluidTags = BuiltInRegistries.FLUID.getTagNames().collect(Collectors.toSet());
-            for (final Material material : GTRegistries.MATERIALS.values()) {
-                if (material.hasProperty(PropertyKey.FLUID)) {
-                    FluidProperty property = material.getProperty(PropertyKey.FLUID);
-                    FluidStorageKey.allKeys().stream()
-                            .map(property::get)
-                            .filter(Objects::nonNull)
-                            .map(f -> Pair.of(f, TagUtil.createFluidTag(GTUtil.FLUID_ID.apply(f).getPath())))
-                            .filter(pair -> allFluidTags.contains(pair.getSecond()))
-                            .forEach(pair -> {
-                                allFluidTags.remove(pair.getSecond());
-                                FLUID_MATERIAL.put(((IAEFluid) pair.getFirst()).ae2$getUid(), material);
-                            });
-                }
-            }
-        }
+        if (FLUID_MATERIAL.isEmpty()) ItemMaterialData.indexFluidMaterials(null);
         return FLUID_MATERIAL.get(((IAEFluid) fluid).ae2$getUid());
     }
 

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.recipe.handler;
 
+import com.gregtechceu.gtceu.api.addon.MachineEnvironment;
 import com.gregtechceu.gtceu.api.machine.feature.IElectricMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineFeature;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
@@ -248,6 +249,14 @@ public interface IRecipeHandlerHolder extends IMachineFeature {
      * @return 是否全部通过
      */
     default boolean checkConditions(RecipeHandlerUnit unit, GTRecipeDefinition recipe) {
+        if (this instanceof MachineEnvironment machine) {
+            for (var condition : machine.getAdditionalRecipeConditions()) {
+                if (!condition.check(this, unit, recipe)) {
+                    setIdleReason(() -> ActionResult.failCondition(condition.getTooltips()).reason());
+                    return false;
+                }
+            }
+        }
         if (recipe.conditions.length == 0) return true;
         Map<Class<?>, List<RecipeCondition>> or = new Reference2ObjectArrayMap<>();
         for (RecipeCondition condition : recipe.conditions) {

@@ -60,6 +60,7 @@ public final class Ae2PatternBuilder {
     private static Reference2ObjectOpenHashMap<Object, PatternBuilderModel.Stock> stockIndex(@Nullable IClientRepo repo) {
         if (repo == null) return null;
         var index = new Reference2ObjectOpenHashMap<Object, PatternBuilderModel.Stock>();
+        // Stock AE2 reports craftable-only keys as entries with zero stored amount.
         for (var entry : repo.getAllEntries()) {
             Object key;
             long stored = entry.getStoredAmount();
@@ -73,13 +74,6 @@ public final class Ae2PatternBuilder {
             }
             index.merge(key, new PatternBuilderModel.Stock(stored, entry.isCraftable(), -1),
                     (a, b) -> new PatternBuilderModel.Stock(a.stored() + b.stored(), a.craftable() || b.craftable(), -1));
-        }
-        for (var craftable : repo.getCraftableKeys()) {
-            Object key;
-            if (craftable instanceof AEItemKey item) key = item.getItem();
-            else if (craftable instanceof AEFluidKey fluid) key = fluid.getFluid();
-            else continue;
-            index.merge(key, new PatternBuilderModel.Stock(0, true, -1), (a, b) -> new PatternBuilderModel.Stock(a.stored(), true, -1));
         }
         return index;
     }

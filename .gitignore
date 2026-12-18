@@ -5,6 +5,7 @@ run/
 out/
 *.iml
 .gradle/
+__pycache__/
 output/
 bin/
 
@@ -24,3 +25,8 @@ src/generated/resources/.cache/
 *.DS_Store
 
 /logs/
+/.local-backups/
+/*.log
+/java_pid*.hprof
+
+build-ae2lab/

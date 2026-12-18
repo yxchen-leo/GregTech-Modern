@@ -51,7 +51,7 @@ public class ShapedRecipeBuilder extends Builder<Ingredient, ShapedRecipeBuilder
 
     protected ItemStack output = ItemStack.EMPTY;
     protected ResourceLocation id;
-    protected String group;
+    protected String group = "";
     protected boolean isStrict;
 
     public ShapedRecipeBuilder(@Nullable ResourceLocation id) {
@@ -110,8 +110,8 @@ public class ShapedRecipeBuilder extends Builder<Ingredient, ShapedRecipeBuilder
         return this;
     }
 
-    public ShapedRecipeBuilder group(String group) {
-        this.group = group;
+    public ShapedRecipeBuilder group(@Nullable String group) {
+        this.group = group == null ? "" : group;
         return this;
     }
 

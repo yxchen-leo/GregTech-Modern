@@ -8,11 +8,11 @@ base {
 
 afterEvaluate {
     tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
-        destinationDirectory = file('build/libs/')
+        destinationDirectory = project.layout.buildDirectory.dir('libs')
         manifest.attributes([
                 'MixinConfigs': 'gtceu.mixins.json',
                 'Specification-Title': project.name,
-                'Specification-Version': mod_version,
+                'Specification-Version': project.version,
                 'Specification-Vendor': 'GregTechCEu Team',
                 'Implementation-Title': base.archivesName,
                 'Implementation-Version': version,

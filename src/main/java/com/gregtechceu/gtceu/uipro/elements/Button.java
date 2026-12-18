@@ -63,6 +63,7 @@ public class Button extends ButtonWidget implements ILayoutItem, ElementState.Ho
     private Supplier<UITheme.ButtonVariant> variant = () -> UITheme.ButtonVariant.DEFAULT;
     @Nullable
     private Consumer<ClickData> onServerClick;
+    private boolean rightClickEnabled;
     @Nullable
     private Consumer<ClickData> onClientClick;
     private final RPC<ClickData> click;
@@ -136,6 +137,11 @@ public class Button extends ButtonWidget implements ILayoutItem, ElementState.Ho
         return setOnServerClick(clickData -> onServerClick.run());
     }
 
+    public Button acceptRightClick() {
+        rightClickEnabled = true;
+        return this;
+    }
+
     public Button setOnClientClick(Runnable onClientClick) {
         this.onClientClick = clickData -> onClientClick.run();
         return this;
@@ -194,9 +200,10 @@ public class Button extends ButtonWidget implements ILayoutItem, ElementState.Ho
     @Override
     @OnlyIn(Dist.CLIENT)
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || isDisabled() || !isMouseOverElement(mouseX, mouseY)) return false;
+        if ((button != 0 && !(rightClickEnabled && button == 1)) || isDisabled() || !isMouseOverElement(mouseX, mouseY)) return false;
         isClicked = true;
-        var clickData = new ClickData();
+        var clickData = com.gregtechceu.gtceu.core.mixins.ldlib.ClickDataFactory.gtceu$click(button,
+                net.minecraft.client.gui.screens.Screen.hasShiftDown(), net.minecraft.client.gui.screens.Screen.hasControlDown(), true);
         if (onClientClick != null) onClientClick.accept(clickData);
         if (onServerClick != null) click.send(clickData);
         playButtonClickSound();

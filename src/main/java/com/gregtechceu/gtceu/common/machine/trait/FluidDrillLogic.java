@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.common.machine.trait;
 
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
+import com.gregtechceu.gtceu.api.data.worldgen.bedrock.BedrockVeinEntry;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrock.BedrockVeinKind;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.machine.trait.BedrockVeinDrillLogic;
@@ -23,6 +25,17 @@ public class FluidDrillLogic extends BedrockVeinDrillLogic<BedrockFluidDefinitio
     @Override
     protected GTRecipe buildDrillRecipe(BedrockFluidDefinition vein, int amount) {
         return GTRecipeBuilder.ofRaw().duration(MAX_PROGRESS).EUt(drillEUt()).outputFluids(new FluidStack(vein.fluid(), amount)).buildRawRecipe();
+    }
+
+    @Override
+    protected int produced(BedrockVeinEntry<BedrockFluidDefinition> entry) {
+        return MachinePolicy.INSTANCE.fluidYield(machine.self(), super.produced(entry));
+    }
+
+    @Override
+    public void onMachineUnLoad() {
+        if (!machine.self().isRemote()) MachinePolicy.INSTANCE.detachDrill(machine.self());
+        super.onMachineUnLoad();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.data;
 
+import com.gregtechceu.gtceu.api.addon.MaterialPolicy;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
@@ -59,15 +60,7 @@ public class GTMaterialItems {
     // Material Items
     public static void generateMaterialItems() {
         REGISTRATE.defaultCreativeTab(MATERIAL_ITEM);
-        for (var tagPrefix : TagPrefix.values()) {
-            if (tagPrefix.doGenerateItem()) {
-                for (Material material : GTRegistries.MATERIALS) {
-                    if (tagPrefix.doGenerateItem(material)) {
-                        generateMaterialItem(tagPrefix, material, tagPrefix.registrate(material));
-                    }
-                }
-            }
-        }
+        MaterialPolicy.INSTANCE.generateItems(MATERIAL_ITEMS_BUILDER, GTMaterialItems::generateNativeItems);
         MATERIAL_ITEMS = MATERIAL_ITEMS_BUILDER.build();
     }
 
@@ -110,5 +103,17 @@ public class GTMaterialItems {
                 .model(NonNullBiConsumer.noop())
                 .color(() -> IGTTool::tintColor)
                 .register());
+    }
+
+    private static void generateNativeItems() {
+        for (var tagPrefix : TagPrefix.values()) {
+            if (tagPrefix.doGenerateItem()) {
+                for (Material material : GTRegistries.MATERIALS) {
+                    if (tagPrefix.doGenerateItem(material)) {
+                        generateMaterialItem(tagPrefix, material, tagPrefix.registrate(material));
+                    }
+                }
+            }
+        }
     }
 }

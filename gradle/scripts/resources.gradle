@@ -1,30 +1,16 @@
-String getConfig(String key) {
-    return project.properties.get(key)
-}
-
-def mod_id = getConfig("mod_id")
-def version = getConfig("version")
-def mod_license = getConfig("mod_license")
-def mod_name = getConfig("mod_name")
-def mod_description = getConfig("mod_description")
-def mod_url = getConfig("mod_url")
-def mod_issue_tracker = getConfig("mod_issue_tracker")
-
-String suffix = System.getenv("VERSION_SUFFIX")
-String version_toml = "$version" + (suffix ? "+$suffix" : "")
+def suffix = providers.environmentVariable('VERSION_SUFFIX').getOrElse('')
+def metadataVersion = project.version.toString() + (suffix ? "+${suffix}" : '')
 
 tasks.register('printVersion') {
     doLast {
-        println mod_version
+        println project.version
     }
 }
 
-// Create run-folders for non-client configs to avoid pollution of dev envs
+// Create the working directories for the configured server and data runs.
 tasks.matching { it.name.startsWith('prepare') }.configureEach {
     doFirst {
-        mkdir('run')
         mkdir('run/server')
-        mkdir('run/gametest')
         mkdir('run/data')
     }
 }
@@ -32,30 +18,31 @@ tasks.matching { it.name.startsWith('prepare') }.configureEach {
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
-    var forgeVers = libs.versions.forge.get().split("\\.")[0]
-    var replaceProperties = [
-            version             : version_toml,
-            mod_id              : mod_id,
-            minecraft_version   : libs.versions.minecraft.get(),
-            loader_version      : forgeVers,
-            forge_version       : forgeVers, // only specify major version of forge
-            configuration_version: forge.versions.configuration.get(),
-            ldlib_version       : forge.versions.ldlib.get(),
-            emi_version         : forge.versions.emi.get(),
-            jade_version        : forge.versions.jade.get(),
-            mod_license         : mod_license,
-            mod_name            : mod_name,
-            mod_description     : mod_description,
-            mod_url             : mod_url,
-            mod_issue_tracker   : mod_issue_tracker
+    def replaceProperties = [
+            version         : metadataVersion,
+            ae2_range       : project.useAe2Lab ? '[15.4.12,15.5)' : '[15.2611.16,15.2611.18)',
+            ae2_lab_required: project.useAe2Lab,
+            mod_id          : project.mod_id,
+            forge_version   : libs.versions.forge.get().tokenize('.')[0],
+            mod_license     : project.mod_license,
+            mod_name        : project.mod_name,
+            mod_description : project.mod_description,
+            mod_url         : project.mod_url,
+            mod_issue_tracker: project.mod_issue_tracker
     ]
     inputs.properties replaceProperties
     expand replaceProperties
     from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    into project.layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 // Include the output of "generateModMetadata" as an input directory for the build
 // this works with both building through Gradle and the IDE.
 sourceSets.main.resources.srcDir generateModMetadata
+tasks.named('processResources') {
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF/licenses/gtceu'
+        rename { 'LICENSE.txt' }
+    }
+}
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 legacyForge.ideSyncTask generateModMetadata

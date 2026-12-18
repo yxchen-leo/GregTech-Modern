@@ -82,7 +82,7 @@ public class AdvancedFluidDetectorCover extends FluidDetectorCover implements IU
             long amount = fluidHandler.amountAt(tank);
             if (amount <= 0) continue;
             var key = fluidHandler.keyAt(tank);
-            if (key != null && filter.test(key.getReadOnlyStack())) storedFluid = Keys.add(storedFluid, amount);
+            if (key != null && filter.test(key.toStack(1))) storedFluid = Keys.add(storedFluid, amount);
         }
         if (isLatched) {
             setRedstoneSignalOutput(computeLatchedRedstoneBetweenValues(storedFluid, maxValue, minValue, isInverted(), redstoneSignalOutput));

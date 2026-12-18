@@ -11,18 +11,29 @@ import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiblockFancyUIMa
 import com.gregtechceu.gtceu.api.misc.ComputationProviderList;
 import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.uipro.UIElement;
+import com.gregtechceu.gtceu.uipro.elements.NumberField;
 import com.gregtechceu.gtceu.uipro.elements.ProgressBar;
 import com.gregtechceu.gtceu.uipro.styletemplate.MachineEra;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
+import com.gregtechceu.gtceu.uiwidgets.icon.WidgetIcons;
 import com.gregtechceu.gtceu.uiwidgets.machine.EnergyBufferView;
 import com.gregtechceu.gtceu.uiwidgets.multiblock.MultiblockPage;
+import com.gregtechceu.gtceu.uiwidgets.number.NumberSettingPage;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.lowdragmc.lowdraglib.gui.widget.Widget;
+
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 import lombok.Getter;
@@ -35,6 +46,19 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine implements IMultiblockFancyUIMachine, IOverclockMachine, IComputationContainerMachine, IBufferedEnergyMachine {
+
+    private static final int DEFAULT_DURATION = 20;
+    private static final ForgeConfigSpec.IntValue DEFAULT_MINIMUM;
+    public static final ForgeConfigSpec MINIMUM_DURATION_CONFIG;
+
+    static {
+        var builder = new ForgeConfigSpec.Builder();
+        DEFAULT_MINIMUM = builder.comment("Default minimum duration in ticks for newly placed electric multiblocks. Perfect-overclock machines and generators start at one tick.")
+                .defineInRange("machines.defaultMinOverclockDuration", DEFAULT_DURATION, 1, 200);
+        MINIMUM_DURATION_CONFIG = builder.build();
+    }
+
+    private int minimumDuration;
 
     @Getter
     @SaveToDisk(defaultValue = "0")
@@ -58,6 +82,40 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
 
     public WorkableElectricMultiblockMachine(MetaMachineBlockEntity holder, Object... args) {
         super(holder, args);
+        var modifier = getDefinition().getRecipeModifier();
+        if (isGenerator() || modifier != null && modifier.has(RecipeModifier.PERFECT_OVERCLOCKING)) {
+            minimumDuration = 1;
+        } else {
+            minimumDuration = MINIMUM_DURATION_CONFIG.isLoaded() ? DEFAULT_MINIMUM.get() : DEFAULT_DURATION;
+        }
+    }
+
+    @Override
+    public int getOverclockLimit() {
+        return minimumDuration;
+    }
+
+    public void setMinimumDuration(int ticks) {
+        setOverclockLimit(ticks);
+    }
+
+    public void setOverclockLimit(int ticks) {
+        minimumDuration = Mth.clamp(ticks, 1, 200);
+        onChanged();
+    }
+
+    @Override
+    public void saveCustomPersistedData(CompoundTag tag, boolean forDrop) {
+        super.saveCustomPersistedData(tag, forDrop);
+
+        if (!isGenerator()) tag.putInt("ocLimit", minimumDuration);
+    }
+
+    @Override
+    public void loadCustomPersistedData(CompoundTag tag) {
+        super.loadCustomPersistedData(tag);
+
+        if (!isGenerator() && tag.contains("ocLimit", Tag.TAG_INT)) minimumDuration = Mth.clamp(tag.getInt("ocLimit"), 1, 200);
     }
 
     @Override
@@ -164,6 +222,26 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
         attachPowerConfigurator(configuratorPanel);
         attachCoverConfigurators(configuratorPanel);
         if (hasOverclockConfig()) {
+            if (!isGenerator()) {
+                configuratorPanel.attachConfigurators(new IFancyConfigurator() {
+
+                    @Override
+                    public Component getTitle() {
+                        return Component.translatable("gtceu.gui.minimum_overclock_duration");
+                    }
+
+                    @Override
+                    public IGuiTexture getIcon() {
+                        return WidgetIcons.SETTINGS;
+                    }
+
+                    @Override
+                    public Widget createConfigurator() {
+                        return NumberSettingPage.compact(WorkableElectricMultiblockMachine.this::getOverclockLimit,
+                                value -> setOverclockLimit((int) value), () -> 1, () -> 200, NumberField.DEFAULT_STEPS);
+                    }
+                });
+            }
             configuratorPanel.attachConfigurators(new OverclockCountConfigurator(this));
         }
     }
@@ -215,5 +293,9 @@ public class WorkableElectricMultiblockMachine extends WorkableMultiblockMachine
     @Override
     public IOpticalComputationProvider getComputationProvider() {
         return computationProviderList;
+    }
+
+    public boolean isUpgradable() {
+        return getDefinition().isUpgradable();
     }
 }

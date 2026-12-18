@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -316,10 +317,13 @@ public class GTRecipeBuilder {
             case MachineDefinition machine -> {
                 return inputItems(machine);
             }
+            case ItemLike item -> {
+                return inputItems(item.asItem());
+            }
             default -> {
                 GTCEu.LOGGER.error("""
                         Input item is not one of:
-                        Item, Supplier<Item>, ItemStack, Ingredient, MaterialEntry, TagKey<Item>, MachineDefinition
+                        ItemLike, Supplier<ItemLike>, ItemStack, Ingredient, MaterialEntry, TagKey<Item>, MachineDefinition
                         id: {}""", id);
                 return this;
             }
@@ -352,10 +356,13 @@ public class GTRecipeBuilder {
             case MachineDefinition machine -> {
                 return inputItems(machine, count);
             }
+            case ItemLike item -> {
+                return inputItems(item.asItem(), count);
+            }
             default -> {
                 GTCEu.LOGGER.error("""
                         Input item is not one of:
-                        Item, Supplier<Item>, ItemStack, Ingredient, MaterialEntry, TagKey<Item>, MachineDefinition
+                        ItemLike, Supplier<ItemLike>, ItemStack, Ingredient, MaterialEntry, TagKey<Item>, MachineDefinition
                         id: {}""", id);
                 return this;
             }
@@ -482,10 +489,13 @@ public class GTRecipeBuilder {
             case MachineDefinition machine -> {
                 return outputItems(machine);
             }
+            case ItemLike item -> {
+                return outputItems(item.asItem());
+            }
             default -> {
                 GTCEu.LOGGER.error("""
                         Output item is not one of:
-                        Item, Supplier<Item>, ItemStack, MaterialEntry, MachineDefinition
+                        ItemLike, Supplier<ItemLike>, ItemStack, MaterialEntry, MachineDefinition
                         id: {}""", id);
                 return this;
             }
@@ -509,10 +519,13 @@ public class GTRecipeBuilder {
             case MachineDefinition machine -> {
                 return outputItems(machine, count);
             }
+            case ItemLike item -> {
+                return outputItems(item.asItem(), count);
+            }
             default -> {
                 GTCEu.LOGGER.error("""
                         Output item is not one of:
-                        Item, Supplier<Item>, ItemStack, MaterialEntry, MachineDefinition
+                        ItemLike, Supplier<ItemLike>, ItemStack, MaterialEntry, MachineDefinition
                         id: {}""", id);
                 return this;
             }
@@ -669,6 +682,10 @@ public class GTRecipeBuilder {
         return this;
     }
 
+    public GTRecipeBuilder notConsumableFluid(Material material, int amount) {
+        return notConsumableFluid(material.getFluid(amount));
+    }
+
     public GTRecipeBuilder notConsumableFluid(FluidStack fluid) {
         int lastChance = this.chance;
         this.chance = 0;
@@ -683,6 +700,14 @@ public class GTRecipeBuilder {
             return this;
         }
         return notConsumable(KeyIngredient.circuit(configuration), 1L);
+    }
+
+    public GTRecipeBuilder chancedInput(TagPrefix tag, Material material, Chance chance) {
+        return chancedInput(ChemicalHelper.get(tag, material), chance);
+    }
+
+    public GTRecipeBuilder chancedInput(ItemLike item, Chance chance) {
+        return chancedInput(new ItemStack(item), chance);
     }
 
     public GTRecipeBuilder chancedInput(ItemStack stack, Chance chance) {
@@ -711,6 +736,14 @@ public class GTRecipeBuilder {
         this.chance = lastChance;
         this.chancePerOverclock = lastChancePerOverclock;
         return this;
+    }
+
+    public GTRecipeBuilder chancedOutput(ItemLike item, int count, Chance chance) {
+        return chancedOutput(new ItemStack(item, count), chance);
+    }
+
+    public GTRecipeBuilder chancedOutput(ItemLike item, Chance chance) {
+        return chancedOutput(new ItemStack(item), chance);
     }
 
     public GTRecipeBuilder chancedOutput(ItemStack stack, Chance chance) {
@@ -753,6 +786,10 @@ public class GTRecipeBuilder {
         return inputFluids(material.getFluid(amount));
     }
 
+    public GTRecipeBuilder inputFluids(Fluid fluid, int amount) {
+        return inputFluids(new FluidStack(fluid, amount));
+    }
+
     public GTRecipeBuilder inputFluids(FluidStack input) {
         if (input.isEmpty()) {
             GTCEu.LOGGER.error("Tried to set an empty input fluid, id: {}", id);
@@ -777,6 +814,14 @@ public class GTRecipeBuilder {
         }
         getFluidInputs().add(ingredient, amount, chance, chancePerOverclock);
         return this;
+    }
+
+    public GTRecipeBuilder outputFluids(Material material, int amount) {
+        return outputFluids(material.getFluid(amount));
+    }
+
+    public GTRecipeBuilder outputFluids(Fluid fluid, int amount) {
+        return outputFluids(new FluidStack(fluid, amount));
     }
 
     public GTRecipeBuilder outputFluids(FluidStack output) {
@@ -958,6 +1003,41 @@ public class GTRecipeBuilder {
         return ftbQuest(questId, false);
     }
 
+    public GTRecipeBuilder catalyst(Material material) {
+        return catalyst(material, 1);
+    }
+
+    public GTRecipeBuilder catalyst(Material material, long amount) {
+        RecipePolicy.INSTANCE.addCatalyst(this, material, amount);
+        return this;
+    }
+
+    @FunctionalInterface
+    public interface ResearchCost {
+
+        void addTo(GTRecipeBuilder recipe, long amount);
+    }
+
+    @FunctionalInterface
+    public interface ResearchNode {
+
+        RecipeCondition condition(ResourceLocation recipeId, GTRecipeType type, boolean requiresNode);
+    }
+
+    public GTRecipeBuilder researchPoints(ResearchCost tag, long amount) {
+        tag.addTo(this, amount);
+        return this;
+    }
+
+    public GTRecipeBuilder researchNode(ResearchNode node) {
+        return researchNode(node, false);
+    }
+
+    public GTRecipeBuilder researchNode(ResearchNode node, boolean requiresNode) {
+        var recipeId = id.withPrefix(recipeType.registryName.getPath() + "/");
+        return addCondition(node.condition(recipeId, recipeType, requiresNode));
+    }
+
     public GTRecipeBuilder researchStation(UnaryOperator<StationBuilder> research) {
         return addCondition(research.apply(new StationBuilder()).build(recipeType));
     }
@@ -1006,13 +1086,20 @@ public class GTRecipeBuilder {
     }
 
     public GTRecipeDefinition save() {
+        // Filter before generating secondary recipes, material metadata or condition indexes.
+        if (recipeType.isFiltered(id)) return build(false);
         if (onSave != null) {
             onSave.accept(this);
         }
+        recipeType.notifyRecipeBuild(this);
+        if (eut < 0) RecipePolicy.INSTANCE.onGeneratorRecipe(this);
         var recipe = build(true);
         if (GTRecipeDefinition.RECIPES.put(recipe.id, recipe) != null) GTCEu.LOGGER.error("Recipe {} already exists", recipe.id);
         recipeType.recipes.put(recipe.id, recipe);
-        this.getConditions().stream().filter(ResearchCondition.class::isInstance).findAny().map(ResearchCondition.class::cast).ifPresent(condition -> this.recipeType.addDataStickEntry(condition.researchId, recipe));
+        for (var condition : recipe.conditions) {
+            if (condition instanceof ResearchCondition research) recipeType.addDataStickEntry(research.researchId, recipe);
+            condition.onRegistered(recipe);
+        }
         if (recipeType != null) {
             if (recipeCategory == null) {
                 GTCEu.LOGGER.error("Recipes must have a category", new IllegalArgumentException());

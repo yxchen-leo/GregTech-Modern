@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 
 import static com.gregtechceu.gtceu.api.GTValues.MV;
@@ -48,8 +49,11 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
             .memoize(fluid -> TagUtil.createFluidTag(GTUtil.FLUID_ID.apply(fluid).getPath()));
     private static final Function<PotionBrewing.Mix<Potion>, FluidStack> MIX_INPUTS = Util
             .memoize(mix -> PotionFluidHelper.getFluidFromPotion(mix.from.get(), PotionFluidHelper.MB_PER_RECIPE));
-    private static final Function<BrewingRecipe, KeyIngredient> BREW_INGREDIENTS = Util.memoize(
-            brew -> PotionFluidHelper.getPotionFluidIngredientFrom(brew.getInput(), PotionFluidHelper.MB_PER_RECIPE));
+    // Matching and EMI must agree about which brewing-stand recipes have a fluid equivalent.
+    private static final Function<BrewingRecipe, Optional<KeyIngredient>> BREW_INGREDIENTS = Util.memoize(brew -> {
+        if (PotionUtils.getPotion(brew.getOutput()) == Potions.EMPTY) return Optional.empty();
+        return Optional.ofNullable(PotionFluidHelper.getPotionFluidIngredientFrom(brew.getInput(), PotionFluidHelper.MB_PER_RECIPE));
+    });
 
     @Override
     public @Nullable GTRecipeDefinition createCustomRecipe(IRecipeHandlerHolder holder, RecipeHandlerUnit unit) {
@@ -78,11 +82,12 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
                 if (!(recipe instanceof BrewingRecipe brew) || !brew.isIngredient(itemStack)) {
                     continue;
                 }
-                KeyIngredient fromFluid = BREW_INGREDIENTS.apply(brew);
+                KeyIngredient fromFluid = BREW_INGREDIENTS.apply(brew).orElse(null);
+                if (fromFluid == null) continue;
 
                 for (var fluidKey : fluidKeys) {
                     if (fromFluid.test(fluidKey)) {
-                        return forgePotionRecipe(brew, fromFluid);
+                        return forgePotionRecipe(brew, fromFluid, "");
                     }
                 }
             }
@@ -96,18 +101,10 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
                 Objects.equals(fromFluid.getTag(), fluidKey.getTag());
     }
 
-    private static @NotNull GTRecipeDefinition forgePotionRecipe(BrewingRecipe brew, KeyIngredient fromFluid) {
-        FluidStack toFluid = PotionFluidHelper.getFluidFromPotionItem(brew.getOutput(),
-                PotionFluidHelper.MB_PER_RECIPE);
-        String name;
-        Potion output = PotionUtils.getPotion(brew.getOutput());
-        if (output != Potions.EMPTY) {
-            name = output.getName("");
-        } else {
-            name = toFluid.getFluid().builtInRegistryHolder().key().location().getPath();
-        }
-
-        return GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name)
+    private static @NotNull GTRecipeDefinition forgePotionRecipe(BrewingRecipe brew, KeyIngredient fromFluid, String suffix) {
+        FluidStack toFluid = PotionFluidHelper.getFluidFromPotionItem(brew.getOutput(), PotionFluidHelper.MB_PER_RECIPE);
+        String name = PotionUtils.getPotion(brew.getOutput()).getName("");
+        return GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name + suffix)
                 .inputItems(brew.getIngredient())
                 .inputFluids(fromFluid, PotionFluidHelper.MB_PER_RECIPE)
                 .outputFluids(toFluid)
@@ -166,26 +163,9 @@ public enum BreweryLogic implements GTRecipeType.ICustomRecipeLogic {
                 continue;
             }
 
-            KeyIngredient fromFluid = PotionFluidHelper.getPotionFluidIngredientFrom(impl.getInput(),
-                    PotionFluidHelper.MB_PER_RECIPE);
-            FluidStack toFluid = PotionFluidHelper.getFluidFromPotionItem(impl.getOutput(),
-                    PotionFluidHelper.MB_PER_RECIPE);
-
-            String name = toFluid.getFluid().builtInRegistryHolder().key().location().getPath();
-            Potion output = PotionUtils.getPotion(impl.getOutput());
-            if (output != null) {
-                name = output.getName("");
-            }
-
-            GTRecipeDefinition recipe = GTRecipeTypes.BREWING_RECIPES.recipeBuilder("potion_forge_" + name + "_" + index++)
-                    .inputItems(impl.getIngredient())
-                    .inputFluids(fromFluid, PotionFluidHelper.MB_PER_RECIPE)
-                    .outputFluids(toFluid)
-                    .duration(400)
-                    .EUt(VHA[MV])
-                    .build();
-
-            GTRecipeTypes.BREWING_RECIPES.addToMainCategory(recipe);
+            KeyIngredient fromFluid = BREW_INGREDIENTS.apply(impl).orElse(null);
+            if (fromFluid == null) continue;
+            GTRecipeTypes.BREWING_RECIPES.addToMainCategory(forgePotionRecipe(impl, fromFluid, "_" + index++));
         }
     }
 }

@@ -49,4 +49,7 @@ public abstract class RecipeCondition implements IRecipeInfo {
 
     /** 子类实现的原始判定，不需要自己处理反转。 */
     protected abstract boolean testCondition(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipeDefinition recipe);
+
+    /** Called only for registered definitions, after filters and duplicate checks. */
+    public void onRegistered(GTRecipeDefinition recipe) {}
 }

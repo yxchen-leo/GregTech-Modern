@@ -130,13 +130,13 @@ public class FluidFilterCover extends CoverBehavior implements IUICover {
         @Override
         protected boolean canInsert(AEFluidKey key) {
             if (filterMode == FilterMode.FILTER_EXTRACT) return allowFlow == ManualIOMode.UNFILTERED;
-            return getFluidFilter().test(key.getReadOnlyStack());
+            return getFluidFilter().test(key.toStack(1));
         }
 
         @Override
         protected boolean canExtract(AEFluidKey key) {
             if (filterMode == FilterMode.FILTER_INSERT) return allowFlow == ManualIOMode.UNFILTERED;
-            return getFluidFilter().test(key.getReadOnlyStack());
+            return getFluidFilter().test(key.toStack(1));
         }
     }
 }

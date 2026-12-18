@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.machine;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.addon.MachineEnvironment;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.*;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IInputLimitableMachine;
@@ -140,6 +141,8 @@ public abstract class WorkableTieredMachine extends TieredEnergyMachine implemen
     @Override
     public void onLoad() {
         super.onLoad();
+        if (this instanceof MachineEnvironment environment) environment.attachEnvironment();
+
         // Legacy machines can have fluid anti-clog enabled while their item inventory is unrestricted.
         syncInputLimit();
         // attach self traits
@@ -164,6 +167,7 @@ public abstract class WorkableTieredMachine extends TieredEnergyMachine implemen
 
     @Override
     public void onUnload() {
+        if (this instanceof MachineEnvironment environment) environment.detachEnvironment();
         super.onUnload();
         recipeHandlerCache.clear();
     }

@@ -67,7 +67,31 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         return new MultiblockMachineDefinition(id);
     }
 
-    @Nullable
+    private boolean canTwist = true;
+
+    @Getter
+    @Setter
+    private boolean upgradable;
+
+    public boolean isCanTwist() {
+        return canTwist;
+    }
+
+    public void setCanTwist(boolean value) {
+        canTwist = value;
+    }
+
+    private boolean canWorkInSpaceIndependently;
+
+    public boolean isCanWorkInSpaceIndependently() {
+        return canWorkInSpaceIndependently;
+    }
+
+    public MultiblockMachineDefinition canWorkInSpaceIndependently() {
+        canWorkInSpaceIndependently = true;
+        return this;
+    }
+
     private volatile StructureInfo structureInfo;
     private volatile boolean priorityResolved;
 

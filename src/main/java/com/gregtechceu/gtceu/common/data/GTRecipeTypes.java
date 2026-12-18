@@ -21,6 +21,7 @@ import com.gregtechceu.gtceu.common.machine.trait.customlogic.BreweryLogic;
 import com.gregtechceu.gtceu.common.machine.trait.customlogic.CannerLogic;
 import com.gregtechceu.gtceu.common.machine.trait.customlogic.MaceratorLogic;
 import com.gregtechceu.gtceu.common.recipe.*;
+import com.gregtechceu.gtceu.data.pack.NativeRecipeReference;
 import com.gregtechceu.gtceu.data.recipe.RecipeUtil;
 import com.gregtechceu.gtceu.uiwidgets.recipe.GTRecipeLayouts;
 import com.gregtechceu.gtceu.uiwidgets.recipe.RecipeDisplaySlots;
@@ -60,20 +61,25 @@ public class GTRecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_BOILER_FUEL.get(true), DOWN_TO_UP)
             .onRecipeBuild((builder) -> {
                 // remove the * 12 if SteamBoilerMachine:240 is uncommented
-                var duration = (builder.getDuration() / 12 / 80); // copied for large boiler
+                var duration = builder.getDuration() / 12 / 80;
                 if (duration > 0) {
                     GTRecipeTypes.LARGE_BOILER_RECIPES.copyFrom(builder).duration(duration).save();
                 }
-                var fluids = builder.getFluidInputs();
-                if (fluids.size() > 0 && fluids.ingredient(0).displayKey() instanceof AEFluidKey fluid) {
-                    SteamLiquidBoilerMachine.FUEL_CACHE.add(fluid.getFluid());
-                }
-                var items = builder.getItemInputs();
-                if (items.size() > 0 && items.ingredient(0).displayKey() instanceof AEItemKey item) {
-                    SteamSolidBoilerMachine.FUEL_CACHE.add(item.getItem());
-                }
+                indexSteamBoilerFuel(builder);
             })
             .setSound(GTSoundEntries.FURNACE);
+
+    /** Index a small-boiler recipe whose large-boiler duration was supplied independently. */
+    public static void indexSteamBoilerFuel(GTRecipeBuilder builder) {
+        var fluids = builder.getFluidInputs();
+        if (fluids.size() > 0 && fluids.ingredient(0).displayKey() instanceof AEFluidKey fluid) {
+            SteamLiquidBoilerMachine.FUEL_CACHE.add(fluid.getFluid());
+        }
+        var items = builder.getItemInputs();
+        if (items.size() > 0 && items.ingredient(0).displayKey() instanceof AEItemKey item) {
+            SteamSolidBoilerMachine.FUEL_CACHE.add(item.getItem());
+        }
+    }
 
     //////////////////////////////////////
     // ********* Common *********//
@@ -167,7 +173,7 @@ public class GTRecipeTypes {
             .setSound(GTSoundEntries.CENTRIFUGE);
 
     public final static GTRecipeType CHEMICAL_BATH_RECIPES = register("chemical_bath", ELECTRIC)
-            .setMaxIOSize(1, 6, 1, 1)
+            .setMaxIOSize(3, 9, 3, 1)
             .setEUIO(IO.IN)
             .prepareBuilder(recipeBuilder -> recipeBuilder.EUt(GTValues.VA[GTValues.LV]))
             .setSlotOverlay(false, false, true, GuiTextures.BREWER_OVERLAY)
@@ -347,7 +353,7 @@ public class GTRecipeTypes {
             .setSound(GTSoundEntries.ARC);
 
     public final static GTRecipeType LASER_ENGRAVER_RECIPES = register("laser_engraver", ELECTRIC)
-            .setMaxIOSize(2, 1, 0, 0)
+            .setMaxIOSize(2, 1, 2, 1)
             .setEUIO(IO.IN)
             .setSlotOverlay(false, false, true, GuiTextures.LENS_OVERLAY)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
@@ -442,13 +448,13 @@ public class GTRecipeTypes {
     // ******* Generator *******//
     //////////////////////////////////////
     public final static GTRecipeType COMBUSTION_GENERATOR_FUELS = register("combustion_generator", GENERATOR)
-            .setMaxIOSize(0, 0, 1, 0)
+            .setMaxIOSize(0, 0, 2, 0)
             .setEUIO(IO.OUT)
             .setSlotOverlay(false, true, true, GuiTextures.FURNACE_OVERLAY_2)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW_MULTIPLE, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.COMBUSTION);
 
-    public final static GTRecipeType GAS_TURBINE_FUELS = register("gas_turbine", GENERATOR).setMaxIOSize(0, 0, 1, 0)
+    public final static GTRecipeType GAS_TURBINE_FUELS = register("gas_turbine", GENERATOR).setMaxIOSize(0, 0, 2, 0)
             .setEUIO(IO.OUT)
             .setSlotOverlay(false, true, true, GuiTextures.DARK_CANISTER_OVERLAY)
             .setProgressBar(GuiTextures.PROGRESS_BAR_GAS_COLLECTOR, LEFT_TO_RIGHT)
@@ -461,7 +467,7 @@ public class GTRecipeTypes {
             .setSound(GTSoundEntries.TURBINE);
 
     public final static GTRecipeType PLASMA_GENERATOR_FUELS = register("plasma_generator", GENERATOR)
-            .setMaxIOSize(0, 0, 1, 1)
+            .setMaxIOSize(0, 0, 1, 2)
             .setEUIO(IO.OUT)
             .setSlotOverlay(false, true, true, GuiTextures.CENTRIFUGE_OVERLAY)
             .setProgressBar(GuiTextures.PROGRESS_BAR_GAS_COLLECTOR, LEFT_TO_RIGHT)
@@ -643,6 +649,7 @@ public class GTRecipeTypes {
         GCYMRecipeTypes.init();
         AddonFinder.getAddons().forEach(IGTAddon::registerRecipeTypes);
         GTRegistries.RECIPE_TYPES.freeze();
+        GTRegistries.register(BuiltInRegistries.RECIPE_SERIALIZER, NativeRecipeReference.ID, NativeRecipeReference.INSTANCE);
         GTRegistries.register(BuiltInRegistries.RECIPE_SERIALIZER, GTCEu.id("crafting_facade_cover"),
                 FacadeCoverRecipe.SERIALIZER);
         GTRegistries.register(BuiltInRegistries.RECIPE_SERIALIZER, GTCEu.id("crafting_shaped_strict"),

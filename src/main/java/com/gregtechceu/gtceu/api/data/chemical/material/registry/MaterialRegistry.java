@@ -1,9 +1,11 @@
 package com.gregtechceu.gtceu.api.data.chemical.material.registry;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.IMaterialRegistryManager;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.registry.GTRegistry;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import net.minecraft.resources.ResourceLocation;
 
@@ -11,6 +13,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -19,7 +23,7 @@ import java.util.function.Consumer;
  * The only store of materials: registration is open between {@link #open()} and {@link #close()}, modification until
  * {@link #lock()}, and everything is read-only afterwards. Ids are sorted resource locations, so iteration is stable.
  */
-public final class MaterialRegistry extends GTRegistry.RL<Material> {
+public final class MaterialRegistry extends GTRegistry.RL<Material> implements IMaterialRegistryManager {
 
     private final Object2ObjectOpenHashMap<String, GTRegistrate> registrates = new Object2ObjectOpenHashMap<>();
     private Phase phase = Phase.PRE;
@@ -101,6 +105,22 @@ public final class MaterialRegistry extends GTRegistry.RL<Material> {
         if (phase == Phase.PRE || phase == Phase.OPEN) {
             throw new IllegalStateException("Cannot iterate materials in phase " + phase);
         }
+    }
+
+    @Override
+    public Collection<Material> getRegisteredMaterials() {
+        return Collections.unmodifiableSet(values());
+    }
+
+    @Override
+    public @Nullable Material getMaterial(String name) {
+        if (name.isEmpty()) return GTMaterials.NULL;
+        var material = parse(name);
+        int separator = name.indexOf(':');
+        if (material == null && separator >= 0 && !registrates.containsKey(name.substring(0, separator))) {
+            return parse(name.substring(separator + 1));
+        }
+        return material;
     }
 
     @Nullable

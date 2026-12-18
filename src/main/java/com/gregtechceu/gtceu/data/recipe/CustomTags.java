@@ -16,6 +16,8 @@ import java.util.EnumMap;
 
 public class CustomTags {
 
+    public static final TagKey<Item> DIAMOND_LENSES = TagUtil.createItemTag("lenses/diamond");
+
     // Added Vanilla tags
     public static final TagKey<Item> PISTONS = TagUtil.createItemTag("pistons");
     public static final TagKey<Item> CONCRETE_ITEM = TagUtil.createItemTag("concretes");

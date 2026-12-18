@@ -30,6 +30,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 
 import com.mojang.datafixers.util.Pair;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -57,19 +58,18 @@ public class PotionFluidHelper {
         return KeyIngredient.of(stack);
     }
 
-    public static KeyIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
+    /** A Forge brewing stand may accept an ordinary item with no corresponding GT fluid. */
+    public static @Nullable KeyIngredient getPotionFluidIngredientFrom(Ingredient potion, int amount) {
         if (potion instanceof StrictNBTIngredientAccessor strict) {
-            return KeyIngredient.of(GTFluids.POTION.get(), strict.getStack().getTag());
+            ItemStack stack = strict.getStack();
+            if (PotionUtils.getPotion(stack) == Potions.EMPTY) return null;
+            return KeyIngredient.of(GTFluids.POTION.get(), stack.getTag());
         }
-
-        List<FluidStack> fluids = new ArrayList<>();
         for (ItemStack stack : potion.getItems()) {
-            FluidStack fluidStack = getFluidFromPotionItem(stack, amount);
-            if (!fluidStack.isEmpty()) {
-                fluids.add(fluidStack);
-            }
+            FluidStack fluid = getFluidFromPotionItem(stack, amount);
+            if (!fluid.isEmpty()) return KeyIngredient.of(fluid);
         }
-        return KeyIngredient.of(fluids.getFirst());
+        return null;
     }
 
     public static FluidStack getFluidFromPotionItem(ItemStack stack, int amount) {

@@ -17,7 +17,6 @@ import com.gregtechceu.gtceu.integration.emi.oreprocessing.GTOreProcessingEmiCat
 import com.gregtechceu.gtceu.integration.emi.orevein.GTBedrockFluidEmiCategory;
 import com.gregtechceu.gtceu.integration.emi.orevein.GTBedrockOreEmiCategory;
 import com.gregtechceu.gtceu.integration.emi.orevein.GTOreVeinEmiCategory;
-import com.gregtechceu.gtceu.integration.emi.recipe.Ae2PatternTerminalHandler;
 import com.gregtechceu.gtceu.integration.emi.recipe.FrontLitEmiStack;
 import com.gregtechceu.gtceu.integration.emi.recipe.GTEmiRecipeHandler;
 import com.gregtechceu.gtceu.integration.emi.recipe.GTRecipeEMICategory;
@@ -40,6 +39,18 @@ import dev.emi.emi.api.stack.EmiStack;
 @EmiEntrypoint
 public class GTEMIPlugin implements EmiPlugin {
 
+    private static final EmiExtension DEFAULTS = new EmiExtension() {};
+    private static volatile EmiExtension extension = DEFAULTS;
+
+    public static synchronized void install(EmiExtension implementation) {
+        if (extension != DEFAULTS) throw new IllegalStateException("An EMI extension is already installed");
+        extension = java.util.Objects.requireNonNull(implementation);
+    }
+
+    public static EmiExtension extension() {
+        return extension;
+    }
+
     @Override
     public void register(EmiRegistry registry) {
         // Categories
@@ -50,18 +61,22 @@ public class GTEMIPlugin implements EmiPlugin {
         registry.addCategory(GTBedrockFluidEmiCategory.CATEGORY);
         if (ConfigHolder.INSTANCE.machines.doBedrockOres)
             registry.addCategory(GTBedrockOreEmiCategory.CATEGORY);
+        extension.registerCategories(registry);
         GTRegistries.RECIPE_CATEGORIES.forEachKeyValue((id, category) -> {
+            if (extension.ownsCategory(category.getRecipeType())) return;
             if (category.shouldRegisterDisplays()) {
                 registry.addCategory(GTRecipeEMICategory.CATEGORIES.apply(category));
             }
         });
+        extension.registerHandlers(registry);
         registry.addRecipeHandler(ModularUIContainer.MENUTYPE, new GTEmiRecipeHandler());
-        registry.addRecipeHandler(PatternEncodingTermMenu.TYPE, new Ae2PatternTerminalHandler<>());
+        registry.addRecipeHandler(PatternEncodingTermMenu.TYPE, extension.patternHandler());
         if (GTCEu.isModLoaded(GTValues.MODID_AE2WTLIB)) {
-            registry.addRecipeHandler(WETMenu.TYPE, new Ae2PatternTerminalHandler<>());
+            registry.addRecipeHandler(WETMenu.TYPE, extension.patternHandler());
         }
         registry.addCategory(GTProgrammedCircuitCategory.CATEGORY);
         registry.addIngredientSerializer(FrontLitEmiStack.class, new FrontLitEmiStack.Serializer());
+        extension.registerRecipes(registry);
 
         // Recipes
         MultiblockInfoEmiCategory.registerDisplays(registry);

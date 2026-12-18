@@ -592,11 +592,14 @@ public class RecipeAddition {
                     'C', new MaterialEntry(gem, Quartzite),
                     'P', ItemTags.WOODEN_SLABS);
 
-            ASSEMBLER_RECIPES.recipeBuilder("note_block").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
-                    .inputItems(dust, Redstone).circuitMeta(1).outputItems(new ItemStack(Blocks.NOTE_BLOCK))
-                    .save();
-            ASSEMBLER_RECIPES.recipeBuilder("jukebox").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
-                    .inputItems(gem, Diamond).outputItems(new ItemStack(Blocks.JUKEBOX)).save();
+            // hardMiscRecipes already supplies the mechanical variants for both blocks.
+            if (!ConfigHolder.INSTANCE.recipes.hardMiscRecipes) {
+                ASSEMBLER_RECIPES.recipeBuilder("note_block").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
+                        .inputItems(dust, Redstone).circuitMeta(1).outputItems(new ItemStack(Blocks.NOTE_BLOCK))
+                        .save();
+                ASSEMBLER_RECIPES.recipeBuilder("jukebox").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
+                        .inputItems(gem, Diamond).outputItems(new ItemStack(Blocks.JUKEBOX)).save();
+            }
             ASSEMBLER_RECIPES.recipeBuilder("target").duration(100).EUt(16).inputItems(Items.REDSTONE, 4)
                     .inputItems(Items.HAY_BLOCK).outputItems(new ItemStack(Blocks.TARGET)).save();
         }

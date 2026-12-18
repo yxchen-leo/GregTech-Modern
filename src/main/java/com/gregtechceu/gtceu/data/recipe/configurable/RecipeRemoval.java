@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.data.recipe.configurable;
 
+import com.gregtechceu.gtceu.api.addon.RecipePolicy;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.data.recipe.misc.WoodMachineRecipes;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +14,7 @@ public class RecipeRemoval {
 
     public static void init(Consumer<ResourceLocation> registry) {
         generalRemovals(registry);
-        WoodMachineRecipes.hardWoodRecipes(registry);
+        RecipePolicy.INSTANCE.removeWoodRecipes(registry);
         if (ConfigHolder.INSTANCE.recipes.disableManualCompression) disableManualCompression(registry);
         if (ConfigHolder.INSTANCE.recipes.harderBrickRecipes) harderBrickRecipes(registry);
         if (ConfigHolder.INSTANCE.recipes.hardWoodRecipes) hardWoodRecipes(registry);

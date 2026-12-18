@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraftforge.fluids.FluidUtil;
 
 import appeng.api.stacks.*;
+import appeng.api.stacks.AEKeySet;
 import org.jetbrains.annotations.Nullable;
 
 import static net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;

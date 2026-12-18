@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.common.machine.multiblock.electric;
 
+import com.gregtechceu.gtceu.api.addon.MachinePolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistillationTower;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
@@ -22,7 +23,7 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine 
 
     public static final PortKey LAYER_IN = PortKey.IN;
     public static final PortKey LAYER_OUT = PortKey.OUT;
-    public static final ParamKey LAYERS = ParamKey.of("gtceu.multiblock.distillation_tower.layers", "gtceu.multiblock.distillation_tower.layers.desc");
+    public static final ParamKey LAYERS = MachinePolicy.INSTANCE.distillationLayers();
 
     @Getter
     private final List<RecipeHandlerUnit> fluidOutputs = new ArrayList<>();
@@ -53,8 +54,8 @@ public class DistillationTowerMachine extends WorkableElectricMultiblockMachine 
     @Override
     public void onStructureFormed() {
         super.onStructureFormed();
-        if (addOutputs()) return;
-        onStructureInvalid();
+        fluidOutputs.clear();
+        addOutputs();
     }
 
     @Override
