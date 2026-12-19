@@ -2,6 +2,9 @@
 
 [English](README.md) | **简体中文**
 
+[![GregTech Modern 发布说明 v26.11.29-lab.1](https://img.shields.io/badge/Release-v26.11.29--lab.1-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1 "GregTech Modern 发布说明 v26.11.29-lab.1")
+[![下载 gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar](https://img.shields.io/badge/Download-GTO_AE2-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar "下载 gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar")
+[![下载 gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar](https://img.shields.io/badge/Download-AE2_Lab-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar "下载 gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
@@ -36,6 +39,8 @@
 
 ## 安装与升级
 
+**先按 AE2 版本选文件。** Odyssey AE2 使用 `-gtoae2.jar`。使用 AE2 15.4.12 和 AE2 Lab 0.1.23 的整合包选择 `-ae2lab.jar`。两个文件都提供 `gtceu`，只安装一个。后者发布时在原始构建名上增加 `-ae2lab` 后缀，文件内容不变。
+
 两端各安装一个提供 `gtceu` 的运行包。请先移出其他提供 `gtceu` 的模组，包括曾经内置该模组的合并包。源码包和 API 签名包无需放进模组目录。建议用备份测试升级。同一模组 ID 下，不同分支的机器、附属和存档数据仍可能存在差异。
 
 ## 功能与兼容
@@ -53,13 +58,17 @@
 ./gradlew clean build exportAddonCompileClasspath
 ```
 
-Windows 下使用 `.\gradlew.bat`。构建 AE2 Lab 目标时，请指定包含运行包、分支 API 和键 API 签名包的本地目录。默认编译依赖版本为 `0.1.22`。
+Windows 下使用 `.\gradlew.bat`。构建 AE2 Lab 目标时，请指定包含运行包、分支 API 和键 API 签名包的本地目录。默认编译依赖版本为 `0.1.23`。
 
 ```powershell
 .\gradlew.bat clean build exportAddonCompileClasspath "-Pae2LabBuildDir=../AE2-Lab-1.20.1-Forge/build"
 ```
 
 `check` 会对重混淆后的运行包执行 [verifyDistribution](gradle/scripts/verifyDistribution.gradle)，核对模组身份、类归属、Mixin 条目、引用映射和内嵌依赖。`exportAddonCompileClasspath` 为本地开发生成绝对路径列表，请勿提交该列表。
+
+## 项目结构与文档
+
+主代码位于 `src/main/java`。手写资源与生成资源分别在 `src/main/resources` 与 `src/generated/resources`。`src/main/templates` 提供 Forge 元数据。`gradle/scripts` 定义依赖、代码转换和构建校验。两个构建目录均为本地输出。
 
 ## 许可证与致谢
 

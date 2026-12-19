@@ -2,6 +2,9 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+[![GregTech Modern release v26.11.29-lab.1](https://img.shields.io/badge/Release-v26.11.29--lab.1-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1 "GregTech Modern release v26.11.29-lab.1")
+[![Download gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar](https://img.shields.io/badge/Download-GTO_AE2-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar "Download gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar")
+[![Download gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar](https://img.shields.io/badge/Download-AE2_Lab-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar "Download gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#requirements)
 [![Build JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#build-and-verification)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
@@ -36,6 +39,8 @@ Odyssey AE2 names `merequester:requester` in the required pickaxe tag. Omitting 
 
 ## Installation and upgrades
 
+**Choose one file for your AE2 installation.** Use `-gtoae2.jar` with Odyssey AE2. Use `-ae2lab.jar` with AE2 15.4.12 and AE2 Lab 0.1.23. Both files provide `gtceu`. The second download adds `-ae2lab` to the local output name and preserves the file contents.
+
 Install a single runtime JAR providing `gtceu` on each side. Remove any other copy, including bundles that also provide `gtceu`. Source JARs and API signatures belong outside the mods directory. Test upgrades on a backup. A shared mod ID does not guarantee that machines, addons or saved data from another fork are compatible.
 
 ## Features and compatibility
@@ -53,13 +58,17 @@ Install JDKs 17 and 21 and run Gradle with JDK 21. The default build resolves th
 ./gradlew clean build exportAddonCompileClasspath
 ```
 
-On Windows use `.\gradlew.bat`. For the optional AE2 Lab target, supply a local build directory containing its runtime, branch API and key API artifacts. The default compile version is `0.1.22`.
+On Windows use `.\gradlew.bat`. For the optional AE2 Lab target, supply a local build directory containing its runtime, branch API and key API artifacts. The default compile version is `0.1.23`.
 
 ```powershell
 .\gradlew.bat clean build exportAddonCompileClasspath "-Pae2LabBuildDir=../AE2-Lab-1.20.1-Forge/build"
 ```
 
 `check` runs [verifyDistribution](gradle/scripts/verifyDistribution.gradle) against the reobfuscated JAR to check mod identity, class ownership, mixin entries, the refmap and embedded dependencies. `exportAddonCompileClasspath` writes an absolute-path list for local development. Keep that file out of version control.
+
+## Project layout and documentation
+
+Java sources live in `src/main/java`. Handwritten and generated resources live in `src/main/resources` and `src/generated/resources`. Forge metadata comes from `src/main/templates`. The scripts in `gradle/scripts` select dependencies, prepare sources and verify each distribution. Both build directories contain local output.
 
 ## License and credits
 
