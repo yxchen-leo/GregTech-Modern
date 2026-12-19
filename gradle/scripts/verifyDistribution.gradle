@@ -38,7 +38,7 @@ def verifyDistribution = tasks.register('verifyDistribution') {
             if (foreign) throw new GradleException("Unexpected classes: ${foreign.take(10)}")
             assert classes.contains('com/gregtechceu/gtceu/api/recipe/GTRecipe.class')
             def dependencies = metadata.split('\\[\\[dependencies\\.gtceu\\]\\]').drop(1)
-            ['ae2': '[15.4.12,15.5)', 'ae2lab': '[0.1.22,0.1.24)'].each { mod, range ->
+            ['ae2': '[15.4.12,15.5)', 'ae2lab': '[0.1.22,0.1.25)'].each { mod, range ->
                 def matches = dependencies.findAll { it.readLines().contains('modId = "' + mod + '"') }
                 assert matches.size() == 1
                 assert matches.first().readLines().containsAll(['mandatory = true', 'side = "BOTH"',

@@ -16,7 +16,7 @@ credits = "GregoriusT, Mr_Touchyou, Zerrens for making GregTech and textures, th
 [[dependencies.gtceu]]
 modId = "ae2lab"
 mandatory = true
-versionRange = "[0.1.22,0.1.24)"
+versionRange = "[0.1.22,0.1.25)"
 ordering = "AFTER"
 side = "BOTH"
 
