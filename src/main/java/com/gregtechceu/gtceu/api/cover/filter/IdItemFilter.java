@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.api.cover.filter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
-import appeng.hooks.IAEItem;
+import cyx.ae2lab.hooks.IAEItem;
 import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import me.kall.duplicationless.ext.RegistryEntry;
 

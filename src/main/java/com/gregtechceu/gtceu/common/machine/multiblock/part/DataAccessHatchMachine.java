@@ -29,8 +29,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 
 import appeng.api.stacks.AEItemKey;
-import appeng.api.stacks.AEKeySet;
 import com.gto.datasynclib.annotations.SaveToDisk;
+import cyx.ae2lab.api.stacks.AEKeySet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
 import java.util.*;

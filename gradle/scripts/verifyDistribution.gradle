@@ -9,8 +9,6 @@ def verifyDistribution = tasks.register('verifyDistribution') {
     dependsOn tasks.named('reobfJar')
     inputs.file(runtimeJar)
     def id = project.mod_id
-    def lab = project.useAe2Lab
-    inputs.property('useAe2Lab', lab)
     doLast {
         new JarFile(runtimeJar.get().asFile).withCloseable { jar ->
             def entries = jar.entries().toList()*.name
@@ -39,10 +37,14 @@ def verifyDistribution = tasks.register('verifyDistribution') {
             def foreign = classes.findAll { name -> !allowed.any { prefix -> name.startsWith(prefix) } }
             if (foreign) throw new GradleException("Unexpected classes: ${foreign.take(10)}")
             assert classes.contains('com/gregtechceu/gtceu/api/recipe/GTRecipe.class')
-            assert metadata.contains('modId = "ae2lab"') == lab
-            assert metadata.contains('modId = "merequester"') != lab
+            def dependencies = metadata.split('\\[\\[dependencies\\.gtceu\\]\\]').drop(1)
+            ['ae2': '[15.4.12,15.5)', 'ae2lab': '[0.1.22,0.1.24)'].each { mod, range ->
+                def matches = dependencies.findAll { it.readLines().contains('modId = "' + mod + '"') }
+                assert matches.size() == 1
+                assert matches.first().readLines().containsAll(['mandatory = true', 'side = "BOTH"',
+                        'ordering = "AFTER"', 'versionRange = "' + range + '"'])
+            }
             def libraries = ['RecipeSearch', 'taffy']
-            if (!lab) libraries.add('FastCollection')
             assert nested.size() == libraries.size()
             libraries.each { library ->
                 assert nested.count { it.startsWith("META-INF/jarjar/${library}-") } == 1

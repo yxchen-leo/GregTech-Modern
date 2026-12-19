@@ -50,7 +50,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
 import com.google.common.collect.Tables;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
@@ -58,6 +57,7 @@ import com.gto.datasynclib.datastream.DataComponentMap;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Schedulers;
 import com.suried.gtoutils.schedule.Task;
+import cyx.ae2lab.api.storage.StorageAccess;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceLinkedOpenHashMap;
 import lombok.Getter;

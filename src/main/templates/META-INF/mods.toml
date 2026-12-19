@@ -13,24 +13,17 @@ logoFile = "icon.png"
 displayURL = "${mod_url}"
 credits = "GregoriusT, Mr_Touchyou, Zerrens for making GregTech and textures, the GT5u authors and maintainers for providing the original code, and the community. GregTech Odyssey fork maintained for this project by cyx."
 
-<% if (ae2_lab_required) { %>[[dependencies.gtceu]]
+[[dependencies.gtceu]]
 modId = "ae2lab"
 mandatory = true
 versionRange = "[0.1.22,0.1.24)"
 ordering = "AFTER"
 side = "BOTH"
-<% } else { %>[[dependencies.gtceu]]
-modId = "merequester"
-mandatory = true
-versionRange = "[1.20.1-1.2.1,)"
-ordering = "NONE"
-side = "BOTH"
-<% } %>
 
 [[dependencies.gtceu]]
 modId = "ae2"
 mandatory = true
-versionRange = "${ae2_range}"
+versionRange = "[15.4.12,15.5)"
 ordering = "AFTER"
 side = "BOTH"
 

@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
-import appeng.hooks.IAEFluid;
+import cyx.ae2lab.hooks.IAEFluid;
 import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 
 import java.util.Objects;

@@ -28,9 +28,9 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 
 import appeng.api.storage.MEStorage;
-import appeng.api.storage.MEStorageHost;
 import appeng.capabilities.Capabilities;
 import com.gto.datasynclib.FieldDataManager;
+import cyx.ae2lab.api.storage.MEStorageHost;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

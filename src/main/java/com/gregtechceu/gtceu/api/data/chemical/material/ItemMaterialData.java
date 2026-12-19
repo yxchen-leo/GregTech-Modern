@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.registries.RegistryObject;
 
-import appeng.hooks.IAEFluid;
 import com.gto.registrate.util.entry.RegistryEntry;
 import com.mojang.datafixers.util.Pair;
+import cyx.ae2lab.hooks.IAEFluid;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;

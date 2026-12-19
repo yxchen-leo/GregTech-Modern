@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.fluids.FluidStack;
 
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

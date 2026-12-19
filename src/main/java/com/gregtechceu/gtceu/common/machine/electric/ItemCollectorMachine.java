@@ -53,11 +53,11 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 import com.suried.gtoutils.schedule.Schedulers;
 import com.suried.gtoutils.schedule.Task;
+import cyx.ae2lab.api.storage.StorageAccess;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 

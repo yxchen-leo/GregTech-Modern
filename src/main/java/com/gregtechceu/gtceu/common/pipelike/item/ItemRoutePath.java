@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Block;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 

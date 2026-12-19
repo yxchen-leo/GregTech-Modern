@@ -24,9 +24,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
-import appeng.hooks.IAEFluid;
-import appeng.hooks.IAEItem;
 import com.mojang.datafixers.util.Pair;
+import cyx.ae2lab.hooks.IAEFluid;
+import cyx.ae2lab.hooks.IAEItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;

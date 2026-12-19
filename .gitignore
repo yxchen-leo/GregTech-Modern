@@ -28,5 +28,3 @@ src/generated/resources/.cache/
 /.local-backups/
 /*.log
 /java_pid*.hprof
-
-build-ae2lab/

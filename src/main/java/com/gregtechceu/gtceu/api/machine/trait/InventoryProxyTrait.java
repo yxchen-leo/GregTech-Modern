@@ -13,7 +13,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.stacks.KeyVisitor;
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;

@@ -11,9 +11,9 @@ import net.minecraftforge.items.IItemHandler;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.AEKeyTypes;
 import appeng.api.storage.MEStorage;
-import appeng.api.storage.StorageAccess;
-import appeng.api.storage.StorageTargetResolver;
-import appeng.api.storage.StorageTargetResolver.Tier;
+import cyx.ae2lab.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageTargetResolver;
+import cyx.ae2lab.api.storage.StorageTargetResolver.Tier;
 import org.jetbrains.annotations.Nullable;
 
 /**

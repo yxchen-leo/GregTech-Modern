@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import appeng.api.stacks.AEKeyType;
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 import org.jetbrains.annotations.Nullable;
 
 public class BlockEntityDirectionCache extends DirectionCache<BlockEntity> {

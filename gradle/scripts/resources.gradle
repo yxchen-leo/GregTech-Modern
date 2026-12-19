@@ -20,8 +20,6 @@ tasks.matching { it.name.startsWith('prepare') }.configureEach {
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     def replaceProperties = [
             version         : metadataVersion,
-            ae2_range       : project.useAe2Lab ? '[15.4.12,15.5)' : '[15.2611.16,15.2611.18)',
-            ae2_lab_required: project.useAe2Lab,
             mod_id          : project.mod_id,
             forge_version   : libs.versions.forge.get().tokenize('.')[0],
             mod_license     : project.mod_license,

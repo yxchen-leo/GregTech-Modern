@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.uiwidgets.icon.WidgetIcons;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 
-import appeng.api.storage.StorageAccess;
+import cyx.ae2lab.api.storage.StorageAccess;
 import org.jetbrains.annotations.NotNull;
 
 /**

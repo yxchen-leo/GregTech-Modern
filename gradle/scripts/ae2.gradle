@@ -1,57 +1,44 @@
-// The default uses the public Odyssey AE2 fork. Do not put both AE2 implementations on a classpath.
-if (!project.useAe2Lab) {
-    dependencies {
-        modImplementation(forge.odysseyAe)
-        // Odyssey AE2 declares a required pickaxe tag entry for merequester:requester.
-        modRuntimeOnly("maven.modrinth:merequester:69N8Y7WD")
-    }
-    return
-}
-
-def labBuild = file(providers.gradleProperty('ae2LabBuildDir').get())
+// AE2 Lab is required. The path override only locates its local build artifacts.
+def labBuild = providers.gradleProperty('ae2LabBuildDir').map { file(it) }
+        .getOrElse(file('../AE2-Lab-1.20.1-Forge/build'))
 def labVersion = providers.gradleProperty('ae2_lab_version').get()
+def labLibs = new File(labBuild, 'libs')
+def labJar = new File(labLibs, "ae2lab-${labVersion}.jar")
 def signatures = files(new File(labBuild, "key-api/ae2lab-${labVersion}-key-api.jar"),
-        new File(labBuild, "libs/ae2lab-${labVersion}-branch-api.jar"))
+        new File(labLibs, "ae2lab-${labVersion}-branch-api.jar"))
+
+// Reuse the pinned companion mods prepared by the AE2 Lab build for local Forge runs.
+def companions = new File(labBuild, '../.gradle/mod-dependencies/libs')
 repositories {
     exclusiveContent {
-        forRepository { flatDir { dirs new File(labBuild, 'libs') } }
+        forRepository { flatDir { dirs labLibs } }
         filter { includeGroup 'cyx.ae2lab' }
+    }
+    exclusiveContent {
+        forRepository { flatDir { dirs companions } }
+        filter { includeGroup 'local.ae2' }
     }
 }
 dependencies {
-    modImplementation("cyx.ae2lab:ae2lab:${labVersion}")
     modImplementation(forge.ae2)
+    modImplementation("cyx.ae2lab:ae2lab:${labVersion}")
+    modRuntimeOnly('local.ae2:guideme:20.1.15')
+    modRuntimeOnly('local.ae2:Glodium:1.20-1.5-forge')
+    modRuntimeOnly('local.ae2:ExtendedAE:1.20-1.4.21-forge')
 }
 
-// These six public types live in a separate namespace in the stock AE2 + AE2 Lab setup.
-// Rewrite their import declarations in the generated sources only, including nested types.
-def apiTypes = [
-    'api.storage.StorageAccess', 'api.storage.MEStorageHost', 'api.storage.StorageTargetResolver',
-    'api.stacks.AEKeySet', 'hooks.IAEFluid', 'hooks.IAEItem'
-]
-def labSources = tasks.register('prepareAe2LabSources', Sync) {
-    from 'src/main/java'
-    into layout.buildDirectory.dir('generated/sources/ae2lab')
-    filteringCharset = 'UTF-8'
-    inputs.property('apiTypes', apiTypes)
-    filesMatching('**/*.java') {
-        filter { String line ->
-            if (line.startsWith('import appeng.') && apiTypes.any { name ->
-                line == "import appeng.${name};" || line.startsWith("import appeng.${name}.")
-            }) {
-                return line.replace('import appeng.', 'import cyx.ae2lab.')
-            }
-            return line
-        }
-    }
-}
-sourceSets.main.java.setSrcDirs([labSources])
-// Compile-time signatures of launch-time extensions must precede the unmodified AE2 classes.
+// Signatures describe the AE2 classes extended at launch. They must take precedence
+// over stock AE2 during compilation and must never enter the game classpath.
 sourceSets.main.compileClasspath = signatures + sourceSets.main.compileClasspath
-tasks.named('compileJava') {
-    doFirst {
-        signatures.each { api ->
-            if (!api.isFile()) throw new GradleException("Missing AE2 Lab signature jar: $api")
+def verifyAe2Lab = tasks.register('verifyAe2Lab') {
+    group = 'verification'
+    description = 'Check the AE2 Lab runtime and compile-time signatures.'
+    doLast {
+        def missing = (signatures.files + labJar).findAll { !it.isFile() }
+        if (missing) {
+            throw new GradleException("Missing AE2 Lab ${labVersion} artifacts: ${missing}. " +
+                    "Run 'gradlew build branchApiSignatures' in AE2 Lab or set -Pae2LabBuildDir to its build directory.")
         }
     }
 }
+tasks.named('compileJava') { dependsOn verifyAe2Lab }

@@ -33,9 +33,9 @@ import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEKeyTypes;
 import appeng.api.storage.AEKeyFilter;
 import appeng.api.storage.MEStorage;
-import appeng.api.storage.MEStorageHost;
-import appeng.api.storage.StorageAccess;
 import appeng.capabilities.Capabilities;
+import cyx.ae2lab.api.storage.MEStorageHost;
+import cyx.ae2lab.api.storage.StorageAccess;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

@@ -4,10 +4,10 @@ import com.gregtechceu.gtceu.api.transfer.key.Keys;
 
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyIntMap;
-import appeng.api.stacks.AEKeySet;
 import appeng.api.stacks.AEKeyType;
 import com.gto.datasynclib.datastream.codec.ValueOps;
 import com.gto.fastcollection.cache.CustomHashInterner;
+import cyx.ae2lab.api.stacks.AEKeySet;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import org.jetbrains.annotations.Nullable;
 

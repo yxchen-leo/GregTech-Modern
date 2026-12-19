@@ -22,8 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
-import appeng.api.storage.StorageAccess;
 import com.suried.gtoutils.schedule.Task;
+import cyx.ae2lab.api.storage.StorageAccess;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;

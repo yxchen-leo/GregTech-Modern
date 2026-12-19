@@ -8,12 +8,7 @@ plugins {
 
 group = maven_group
 
-// Select the AE2 runtime explicitly. Sibling checkouts never change the default build.
-ext.useAe2Lab = providers.gradleProperty('ae2LabBuildDir').isPresent()
-version = useAe2Lab ? mod_version : "${mod_version}-gtoae2"
-if (useAe2Lab) {
-    layout.buildDirectory.set(layout.projectDirectory.dir('build-ae2lab'))
-}
+version = mod_version
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
