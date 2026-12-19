@@ -2,8 +2,8 @@
 
 [English](README.md) | **简体中文**
 
-[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261219](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261219-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261219 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261219")
-[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261219/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
+[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220")
+[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
@@ -27,16 +27,21 @@
 | Configuration | 3.1.1 |
 | Duplicationless | 1.20.1-1.2.1 |
 | Applied Energistics 2 (Forge) | 15.4.12 |
-| AE2 Lab | 0.1.23 |
+| AE2 Lab | 0.1.24 |
+| [FastCollection](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) | 26.11.1 |
 | GuideME | 20.1.15 |
 | Glodium | 1.20-1.5-forge |
 | ExtendedAE | 1.20-1.4.22-forge |
 
-客户端和专服都需**同时安装原版 Forge AE2 与 AE2 Lab**。客户端另需 GTORenders 26.10.5。整包使用 EMI 1.1.24 显示配方。底层独立运行时支持 AE2 Lab `[0.1.22,0.1.24)`，搭配内容附属时使用 0.1.23。AE2 Lab 独立提供，需能取得其工程或构建文件。
+客户端和专服都需**同时安装原版 Forge AE2 与 AE2 Lab**。客户端另需 GTORenders 26.10.5。整包使用 EMI 1.1.24 显示配方。底层独立运行时支持 AE2 Lab `[0.1.22,0.1.25)`，搭配内容附属时使用 0.1.24。AE2 Lab 独立提供，需能取得其工程或构建文件。
+
+将 [FastCollection-26.11.1.jar](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) 单独放入客户端和服务端的 `mods/`。同一实例只保留一份。 单独使用底层并保留 AE2 Lab 0.1.22 或 0.1.23 时，沿用其内嵌库，无需另装。
+
+SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 安装与升级
 
-先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261219)。
+先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220)。
 
 源码包和编译期签名包请放在 `mods/` 之外。不同分支的机器、附属接口和存档数据可能有差异，建议先用存档副本验证升级。
 
@@ -45,7 +50,7 @@
 * 基础模组为材料块、矿石、管道和机器生成掉落，读取 GT 原生配置，支持开启或关闭 `highTierContent`。
 * 使用 `@GTAddon` 标记实现 `IGTAddon` 的类。每个附属均可添加回调。`MachineRegistration`、`MachinePolicy`、`MaterialPolicy`、`RecipePolicy` 和 `ItemDisplay` 各自只接受一个提供方。GT 会在启动时检查冲突。
 * [EMI 扩展接口](src/main/java/com/gregtechceu/gtceu/integration/emi/EmiExtension.java) 供客户端接入结构预览、配方展示和样板编码。
-* [AE2 接入](gradle/scripts/ae2.gradle)固定使用原版 Forge AE2 与 AE2 Lab。源码从 `cyx.ae2lab` 直接导入库存接口、资源键集合和能力钩子。原版 AE2 类型沿用 `appeng` 包。FastCollection 由 AE2 Lab 在运行时提供。
+* [AE2 接入](gradle/scripts/ae2.gradle)固定使用原版 Forge AE2 与 AE2 Lab。源码从 `cyx.ae2lab` 直接导入库存接口、资源键集合和能力钩子。原版 AE2 类型沿用 `appeng` 包。开发环境由 Gradle 单独加载 FastCollection。
 
 ## 构建与验证
 
@@ -61,9 +66,9 @@ cd ../GregTech-Modern
 默认构建仅在 `build/libs/` 生成一个运行包和一个源码包。AE2 Lab 构建目录默认为 `../AE2-Lab-1.20.1-Forge/build`。只有目录位置不同时才需要 `-Pae2LabBuildDir=<路径>`。编译依赖下列三个文件。
 
 ```text
-libs/ae2lab-0.1.23.jar
-libs/ae2lab-0.1.23-branch-api.jar
-key-api/ae2lab-0.1.23-key-api.jar
+libs/ae2lab-0.1.24.jar
+libs/ae2lab-0.1.24-branch-api.jar
+key-api/ae2lab-0.1.24-key-api.jar
 ```
 
 两个签名包仅在编译期描述启动时扩展的 AE2 类型。开发服复用 AE2 Lab 工程 `.gradle/mod-dependencies/libs/` 中的 GuideME、Glodium 和 ExtendedAE 1.20-1.4.21-forge。整包使用 ExtendedAE 1.20-1.4.22-forge。两者均使用 Forge 版 EMI 1.1.24。
