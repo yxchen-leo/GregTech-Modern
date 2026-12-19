@@ -2,9 +2,8 @@
 
 [English](README.md) | **简体中文**
 
-[![GregTech Modern 发布说明 v26.11.29-lab.1](https://img.shields.io/badge/Release-v26.11.29--lab.1-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1 "GregTech Modern 发布说明 v26.11.29-lab.1")
-[![下载 gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar](https://img.shields.io/badge/Download-GTO_AE2-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar "下载 gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar")
-[![下载 gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar](https://img.shields.io/badge/Download-AE2_Lab-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1/gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar "下载 gtceu-1.20.1-26.11.29-lab.1-ae2lab.jar")
+[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261219](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261219-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261219 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261219")
+[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261219/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
 [![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
@@ -27,49 +26,54 @@
 | LDLib | 1.0.52.a |
 | Configuration | 3.1.1 |
 | Duplicationless | 1.20.1-1.2.1 |
+| Applied Energistics 2 (Forge) | 15.4.12 |
+| AE2 Lab | 0.1.23 |
+| GuideME | 20.1.15 |
+| Glodium | 1.20-1.5-forge |
+| ExtendedAE | 1.20-1.4.22-forge |
 
-客户端另需安装 GTORenders 26.10.5。请在下表中选择**一套** AE2 环境，客户端与服务端保持一致。
-
-| 构建目标 | AE2 及配套模组 | 运行包 |
-| --- | --- | --- |
-| 默认，使用公开依赖 | 两端安装 [Odyssey AE2](https://github.com/GregTech-Odyssey/Applied-Energistics-2-gto) 15.2611.16 或 15.2611.17、[ME Requester](https://modrinth.com/mod/merequester/version/69N8Y7WD) 1.2.1 和 Odyssey EMI 1.1.1035。客户端另需 JEI 15.59.0.212。 | `build/libs/gtceu-1.20.1-26.11.29-lab.1-gtoae2.jar` |
-| 可选，供已有 AE2 Lab 的整合包开发者使用 | Forge AE2 15.4.12、AE2 Lab 及其运行依赖。支持的 AE2 Lab 版本范围为 `[0.1.22,0.1.24)`。 | `build-ae2lab/libs/gtceu-1.20.1-26.11.29-lab.1.jar` |
-
-默认组合中，Odyssey AE2 的镐采掘标签要求存在 `merequester:requester`。缺少该方块时，即使掉落表正确，生存采掘也可能没有掉落。Odyssey EMI 在构建配方索引时还会加载 JEI 接口。
+客户端和专服都需**同时安装原版 Forge AE2 与 AE2 Lab**。客户端另需 GTORenders 26.10.5。整包使用 EMI 1.1.24 显示配方。底层独立运行时支持 AE2 Lab `[0.1.22,0.1.24)`，搭配内容附属时使用 0.1.23。AE2 Lab 独立提供，需能取得其工程或构建文件。
 
 ## 安装与升级
 
-**先按 AE2 版本选文件。** Odyssey AE2 使用 `-gtoae2.jar`。使用 AE2 15.4.12 和 AE2 Lab 0.1.23 的整合包选择 `-ae2lab.jar`。两个文件都提供 `gtceu`，只安装一个。后者发布时在原始构建名上增加 `-ae2lab` 后缀，文件内容不变。
+先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261219)。
 
-两端各安装一个提供 `gtceu` 的运行包。请先移出其他提供 `gtceu` 的模组，包括曾经内置该模组的合并包。源码包和 API 签名包无需放进模组目录。建议用备份测试升级。同一模组 ID 下，不同分支的机器、附属和存档数据仍可能存在差异。
+源码包和编译期签名包请放在 `mods/` 之外。不同分支的机器、附属接口和存档数据可能有差异，建议先用存档副本验证升级。
 
 ## 功能与兼容
 
 * 基础模组为材料块、矿石、管道和机器生成掉落，读取 GT 原生配置，支持开启或关闭 `highTierContent`。
 * 使用 `@GTAddon` 标记实现 `IGTAddon` 的类。每个附属均可添加回调。`MachineRegistration`、`MachinePolicy`、`MaterialPolicy`、`RecipePolicy` 和 `ItemDisplay` 各自只接受一个提供方。GT 会在启动时检查冲突。
 * [EMI 扩展接口](src/main/java/com/gregtechceu/gtceu/integration/emi/EmiExtension.java) 供客户端接入结构预览、配方展示和样板编码。
-* [AE2 构建脚本](gradle/scripts/ae2.gradle) 按目标选择一套 API。默认构建内置 FastCollection，另一个构建使用 AE2 Lab 提供的版本。
+* [AE2 接入](gradle/scripts/ae2.gradle)固定使用原版 Forge AE2 与 AE2 Lab。源码从 `cyx.ae2lab` 直接导入库存接口、资源键集合和能力钩子。原版 AE2 类型沿用 `appeng` 包。FastCollection 由 AE2 Lab 在运行时提供。
 
 ## 构建与验证
 
-安装 JDK 17 和 21，用 JDK 21 运行 Gradle。默认构建从公开 Maven 仓库解析 Odyssey API，无需配套的本地项目。
+安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。将 `AE2-Lab-1.20.1-Forge` 与 `GregTech-Modern` 放在同一父目录。从 GregTech 工程目录开始操作，Windows 使用 `.\gradlew.bat`。
 
 ```sh
+cd ../AE2-Lab-1.20.1-Forge
+./gradlew build branchApiSignatures
+cd ../GregTech-Modern
 ./gradlew clean build exportAddonCompileClasspath
 ```
 
-Windows 下使用 `.\gradlew.bat`。构建 AE2 Lab 目标时，请指定包含运行包、分支 API 和键 API 签名包的本地目录。默认编译依赖版本为 `0.1.23`。
+默认构建仅在 `build/libs/` 生成一个运行包和一个源码包。AE2 Lab 构建目录默认为 `../AE2-Lab-1.20.1-Forge/build`。只有目录位置不同时才需要 `-Pae2LabBuildDir=<路径>`。编译依赖下列三个文件。
 
-```powershell
-.\gradlew.bat clean build exportAddonCompileClasspath "-Pae2LabBuildDir=../AE2-Lab-1.20.1-Forge/build"
+```text
+libs/ae2lab-0.1.23.jar
+libs/ae2lab-0.1.23-branch-api.jar
+key-api/ae2lab-0.1.23-key-api.jar
 ```
 
-`check` 会对重混淆后的运行包执行 [verifyDistribution](gradle/scripts/verifyDistribution.gradle)，核对模组身份、类归属、Mixin 条目、引用映射和内嵌依赖。`exportAddonCompileClasspath` 为本地开发生成绝对路径列表，请勿提交该列表。
+两个签名包仅在编译期描述启动时扩展的 AE2 类型。开发服复用 AE2 Lab 工程 `.gradle/mod-dependencies/libs/` 中的 GuideME、Glodium 和 ExtendedAE 1.20-1.4.21-forge。整包使用 ExtendedAE 1.20-1.4.22-forge。两者均使用 Forge 版 EMI 1.1.24。
+
+`verifyAe2Lab` 检查本地依赖文件。`check` 对重混淆后的运行包执行 [verifyDistribution](gradle/scripts/verifyDistribution.gradle)，核对两项必需的 AE2 依赖、类归属、Mixin、引用映射和内置库。`exportAddonCompileClasspath` 导出的开发类路径含本机路径，请勿提交。
 
 ## 项目结构与文档
 
-主代码位于 `src/main/java`。手写资源与生成资源分别在 `src/main/resources` 与 `src/generated/resources`。`src/main/templates` 提供 Forge 元数据。`gradle/scripts` 定义依赖、代码转换和构建校验。两个构建目录均为本地输出。
+主代码位于 `src/main/java`。手写资源与生成资源分别在 `src/main/resources` 与 `src/generated/resources`。`src/main/templates` 提供 Forge 模组声明。`gradle/scripts` 管理依赖、本地运行与发行检查。
 
 ## 许可证与致谢
 
-[GNU LGPL v3.0](LICENSE) · [贡献者与资源来源](CREDITS.md)。如需[反馈本分支的问题](https://github.com/yxchen-leo/GregTech-Modern/issues)，请附上构建版本、选用的 AE2 环境、Forge 版本及最简复现步骤。
+[GNU LGPL v3.0](LICENSE) · [贡献者与资源来源](CREDITS.md)。如需[反馈本分支的问题](https://github.com/yxchen-leo/GregTech-Modern/issues)，请附上构建版本、AE2 与 AE2 Lab 版本、Forge 版本及最简复现步骤。
