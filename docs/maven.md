@@ -10,6 +10,9 @@
 
 ### 私有依赖
 
+已配置账号时默认访问 GitHub Packages。未提供令牌时，Gradle 可从标准 Maven 本地仓库 `mavenLocal()` 解析相同的锁定坐标。
+指定 `-PlabRepository=<绝对目录>` 时优先使用该 Maven 目录。请只安装已核对的 Maven 文件，保持各个分类包与 POM 来自同一次发布。
+
 `gradle/lab-dependencies.properties` 锁定了上游仓库、坐标和构建号。更新时请同时核对游戏内版本范围与安装清单。
 在用户目录 `~/.gradle/gradle.properties` 设置 `labPackagesUser` 和 `labPackagesToken`，
 或使用环境变量 `LAB_PACKAGES_USER` 和 `LAB_PACKAGES_TOKEN`。使用能读取上游仓库的账号以及只有
@@ -44,6 +47,10 @@ runtime from Releases and follow the README for game dependencies. The launcher 
 The POM excludes build-only mappings, tooling and optional mods. Declare your own compile dependencies.
 
 ### Private dependencies
+
+With credentials, Gradle uses GitHub Packages. Without a token it resolves the same pins via `mavenLocal()`.
+An explicit `-PlabRepository=<absolute-path>` takes priority. Install only verified Maven artifacts and use
+the POM and classifiers from the same publication.
 
 `gradle/lab-dependencies.properties` pins upstream repositories, coordinates and build revisions.
 Check the Forge version range and installed mods when updating the pins. In your user-level

@@ -8,6 +8,8 @@ def user = providers.gradleProperty('labPackagesUser').orElse(providers.environm
         .orElse(providers.environmentVariable('GITHUB_ACTOR'))
 def token = providers.gradleProperty('labPackagesToken').orElse(providers.environmentVariable('LAB_PACKAGES_TOKEN'))
         .orElse(providers.environmentVariable('GITHUB_TOKEN'))
+// An offline workstation may already have these exact, versioned Maven modules installed.
+def offlineSource = !token.isPresent() && !local.isPresent() ? repositories.mavenLocal() : null
 def coordinates = [:]
 pins.stringPropertyNames().sort().each { key ->
     def (account, repoName, groupId, artifact, release) = pins.getProperty(key).split(':', -1)
@@ -15,7 +17,7 @@ pins.stringPropertyNames().sort().each { key ->
         throw new GradleException("Invalid Maven dependency: ${key}")
     }
     coordinates[key] = "${groupId}:${artifact}:${release}".toString()
-    def endpoint = repositories.maven {
+    def endpoint = offlineSource ?: repositories.maven {
         name = "Lab_${key}"
         if (local.isPresent()) {
             url = file(local.get()).toURI()

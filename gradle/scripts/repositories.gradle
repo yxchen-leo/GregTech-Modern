@@ -1,15 +1,18 @@
 repositories {
     mavenCentral()
 
-    maven { url = 'https://gtodyssey.com/maven/releases' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://gtodyssey.com/maven/releases' } }
+        filter { includeGroupAndSubgroups("com.gto") }
+    }
     maven { // JEI mirror, AE2
         name = "ModMaven"
         url = "https://modmaven.dev"
     }
 
-    maven { // LDLib, Shimmer
-        name = "FirstDarkDev Maven"
-        url = "https://maven.firstdark.dev/snapshots"
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.firstdark.dev/snapshots" } }
+        filter { includeGroup("com.lowdragmc.ldlib") }
     }
 
     maven { // JEI

@@ -4,8 +4,11 @@ mixin {
 }
 
 legacyForge {
-    // Specify Forge version
-    version = libs.versions.minecraftForge.get()
+    // Keep named parameters for anonymous subclasses on CI as well as in the IDE.
+    enable {
+        forgeVersion = libs.versions.minecraftForge.get()
+        disableRecompilation = false
+    }
 
     parchment {
         minecraftVersion = libs.versions.minecraft.get()

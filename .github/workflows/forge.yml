@@ -55,7 +55,7 @@ jobs:
           LAB_PACKAGES_TOKEN: ${{ github.event_name != 'pull_request' && (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch) && secrets.LAB_PACKAGES_TOKEN || '' }}
         run: python3 .github/ci.py fetch
       - name: Build and stage tested modules
-        run: bash ./gradlew --no-daemon --max-workers=2 --stacktrace -PlabStagingDir=build/staging -PlabRepository=build/lab-inputs stageLabPublication
+        run: bash ./gradlew --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx3600m -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8' --stacktrace -PlabStagingDir=build/staging -PlabRepository=build/lab-inputs stageLabPublication
       - name: Verify Forge metadata, classifiers, POM and SHA-256
         run: python3 .github/ci.py verify
       - name: Hand off the verified files
