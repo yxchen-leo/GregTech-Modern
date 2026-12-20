@@ -2,6 +2,8 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+[![Forge CI](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml)
+[![GitHub Packages](https://img.shields.io/badge/GitHub_Packages-Maven-0969da?style=flat-square)](docs/maven.md#english)
 [![GregTech Modern release v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern release v26.11.29-lab.1-build.20261220")
 [![Download gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "Download gtceu-1.20.1-26.11.29-lab.1.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#requirements)
@@ -54,26 +56,17 @@ Keep the source archive and compile-time signatures outside `mods/`. Test upgrad
 
 ## Build and verification
 
-Install JDKs 17 and 21, then run Gradle with JDK 21. Place `AE2-Lab-1.20.1-Forge` and `GregTech-Modern` next to each other. Start in the GregTech project. On Windows use `.\gradlew.bat`.
+Install JDK 17 and JDK 21 and run Gradle on 21. Set up [Maven access](docs/maven.md#english) before importing the project.
+Run `bash ./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. Use `stageLabPublication` to also produce the Maven files.
 
-```sh
-cd ../AE2-Lab-1.20.1-Forge
-./gradlew build branchApiSignatures
-cd ../GregTech-Modern
-./gradlew clean build exportAddonCompileClasspath
-```
+Gradle reads AE2 Lab 0.1.24 from the repository pinned in [lab-dependencies.properties](gradle/lab-dependencies.properties).
+The `key-api` and `branch-api` artifacts describe types added at startup. Keep both out of `mods/`.
+Development runs resolve GuideME, Glodium and ExtendedAE 1.20-1.4.21-forge through Maven. The pack uses ExtendedAE 1.20-1.4.22-forge.
+Both environments use Forge EMI 1.1.24.
 
-The standard build writes one runtime JAR and one sources JAR to `build/libs/`. The default AE2 Lab directory is `../AE2-Lab-1.20.1-Forge/build`. Use `-Pae2LabBuildDir=<path>` only to locate that directory elsewhere. The build needs these three AE2 Lab artifacts.
-
-```text
-libs/ae2lab-0.1.24.jar
-libs/ae2lab-0.1.24-branch-api.jar
-key-api/ae2lab-0.1.24-key-api.jar
-```
-
-The two signature JARs only describe the AE2 classes extended at launch. Local Forge development runs reuse the GuideME, Glodium and ExtendedAE 1.20-1.4.21-forge files prepared under the AE2 Lab project’s `.gradle/mod-dependencies/libs/`. The pack uses ExtendedAE 1.20-1.4.22-forge. Both builds use the Forge 1.1.24 release of EMI.
-
-`verifyAe2Lab` checks the local inputs. `check` runs [verifyDistribution](gradle/scripts/verifyDistribution.gradle) on the reobfuscated JAR to check both mandatory AE2 dependencies, class ownership, mixins, the refmap and bundled libraries. `exportAddonCompileClasspath` writes a local development classpath. Keep that file out of version control.
+`verifyAe2Lab` checks the runtime and signature artifacts. `check` runs [verifyDistribution](gradle/scripts/verifyDistribution.gradle)
+against the reobfuscated JAR to verify AE2 requirements, class ownership, mixins, the refmap and bundled libraries.
+Downstream projects compile against the `dev` classifier and install only the Forge runtime.
 
 ## Project layout and documentation
 

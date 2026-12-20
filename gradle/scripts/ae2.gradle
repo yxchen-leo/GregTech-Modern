@@ -1,43 +1,32 @@
-// AE2 Lab is required. The path override only locates its local build artifacts.
-def labBuild = providers.gradleProperty('ae2LabBuildDir').map { file(it) }
-        .getOrElse(file('../AE2-Lab-1.20.1-Forge/build'))
-def labVersion = providers.gradleProperty('ae2_lab_version').get()
-def labLibs = new File(labBuild, 'libs')
-def labJar = new File(labLibs, "ae2lab-${labVersion}.jar")
-def signatures = files(new File(labBuild, "key-api/ae2lab-${labVersion}-key-api.jar"),
-        new File(labLibs, "ae2lab-${labVersion}-branch-api.jar"))
-
-// Reuse the pinned companion mods prepared by the AE2 Lab build for local Forge runs.
-def companions = new File(labBuild, '../.gradle/mod-dependencies/libs')
-repositories {
-    exclusiveContent {
-        forRepository { flatDir { dirs labLibs } }
-        filter { includeGroup 'cyx.ae2lab' }
-    }
-    exclusiveContent {
-        forRepository { flatDir { dirs companions } }
-        filter { includeGroup 'local.ae2' }
-    }
+// These two overlays describe classes added by AE2 Lab at launch. Never load them as mods.
+configurations {
+    ae2Signatures { canBeConsumed = false; transitive = false }
+    ae2LabRuntime { canBeConsumed = false; transitive = false }
 }
 dependencies {
+    ae2Signatures "${labModules.ae2}:key-api"
+    ae2Signatures "${labModules.ae2}:branch-api"
+    ae2LabRuntime labModules.ae2
     modImplementation(forge.ae2)
-    modImplementation("cyx.ae2lab:ae2lab:${labVersion}")
-    modRuntimeOnly('local.ae2:guideme:20.1.15')
-    modRuntimeOnly('local.ae2:Glodium:1.20-1.5-forge')
-    modRuntimeOnly('local.ae2:ExtendedAE:1.20-1.4.21-forge')
+    modImplementation(labModules.ae2)
+    modRuntimeOnly('maven.modrinth:guideme:i7Tp1AHw')
+    modRuntimeOnly('maven.modrinth:glodium:eoUaDkZf')
+    modRuntimeOnly('curse.maven:ex-pattern-provider-892005:8918777')
 }
+sourceSets.main.compileClasspath = configurations.ae2Signatures + sourceSets.main.compileClasspath
 
-// Signatures describe the AE2 classes extended at launch. They must take precedence
-// over stock AE2 during compilation and must never enter the game classpath.
-sourceSets.main.compileClasspath = signatures + sourceSets.main.compileClasspath
 def verifyAe2Lab = tasks.register('verifyAe2Lab') {
     group = 'verification'
-    description = 'Check the AE2 Lab runtime and compile-time signatures.'
+    description = 'Check the AE2 Lab runtime and compile-only signatures.'
+    def overlays = configurations.ae2Signatures
+    def runtime = configurations.ae2LabRuntime
+    inputs.files(overlays, runtime)
     doLast {
-        def missing = (signatures.files + labJar).findAll { !it.isFile() }
-        if (missing) {
-            throw new GradleException("Missing AE2 Lab ${labVersion} artifacts: ${missing}. " +
-                    "Run 'gradlew build branchApiSignatures' in AE2 Lab or set -Pae2LabBuildDir to its build directory.")
+        assert overlays.files.size() == 2
+        assert overlays.files.every { it.name.endsWith('-api.jar') && it.length() > 0 }
+        new java.util.jar.JarFile(runtime.singleFile).withCloseable { jar ->
+            assert jar.getEntry('META-INF/mods.toml')
+            assert !jar.getEntry('appeng/api/stacks/AEKey.class')
         }
     }
 }

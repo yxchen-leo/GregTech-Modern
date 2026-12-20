@@ -24,6 +24,7 @@ sourceSets {
 apply from: "$rootDir/gradle/scripts/jars.gradle"
 apply from: "$rootDir/gradle/scripts/moddevgradle.gradle"
 apply from: "$rootDir/gradle/scripts/repositories.gradle"
+apply from: 'gradle/lab-repositories.gradle'
 apply from: "$rootDir/gradle/scripts/ae2.gradle"
 apply from: "$rootDir/dependencies.gradle"
 apply from: "$rootDir/gradle/scripts/resources.gradle"
@@ -44,12 +45,4 @@ lombok {
     version = "1.18.42"
 }
 
-// Named, compile-only inputs for companion projects that also support stock GTCEu.
-tasks.register('exportAddonCompileClasspath') {
-    dependsOn tasks.named('classes')
-    def entries = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
-    inputs.files(entries)
-    def target = layout.buildDirectory.file('addon-compile-classpath.txt')
-    outputs.file(target)
-    doLast { target.get().asFile.setText(entries.files.collect { it.absolutePath }.join('\n'), 'UTF-8') }
-}
+apply from: 'gradle/lab-publishing.gradle'

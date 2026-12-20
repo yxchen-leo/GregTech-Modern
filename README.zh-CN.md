@@ -2,6 +2,8 @@
 
 [English](README.md) | **简体中文**
 
+[![Forge CI](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml)
+[![GitHub Packages](https://img.shields.io/badge/GitHub_Packages-Maven-0969da?style=flat-square)](docs/maven.md#简体中文)
 [![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220")
 [![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
@@ -54,26 +56,15 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 构建与验证
 
-安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。将 `AE2-Lab-1.20.1-Forge` 与 `GregTech-Modern` 放在同一父目录。从 GregTech 工程目录开始操作，Windows 使用 `.\gradlew.bat`。
+安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。导入项目前请配置 [Maven 访问权限](docs/maven.md#简体中文)。
+在 Linux 或 macOS 运行 `bash ./gradlew build`，在 Windows 运行 `.\gradlew.bat build`。
+运行 `stageLabPublication` 可同时生成 Maven 文件。
 
-```sh
-cd ../AE2-Lab-1.20.1-Forge
-./gradlew build branchApiSignatures
-cd ../GregTech-Modern
-./gradlew clean build exportAddonCompileClasspath
-```
+Gradle 按[依赖清单](gradle/lab-dependencies.properties)从 Maven 获取 AE2 Lab 0.1.24。
+`key-api` 和 `branch-api` 只描述启动时扩展的 AE2 类型，请勿将其放入 `mods/`。
+开发环境通过 Maven 解析 GuideME、Glodium 和 ExtendedAE 1.20-1.4.21-forge。整合包使用 ExtendedAE 1.20-1.4.22-forge，两个环境均使用 Forge 版 EMI 1.1.24。
 
-默认构建仅在 `build/libs/` 生成一个运行包和一个源码包。AE2 Lab 构建目录默认为 `../AE2-Lab-1.20.1-Forge/build`。只有目录位置不同时才需要 `-Pae2LabBuildDir=<路径>`。编译依赖下列三个文件。
-
-```text
-libs/ae2lab-0.1.24.jar
-libs/ae2lab-0.1.24-branch-api.jar
-key-api/ae2lab-0.1.24-key-api.jar
-```
-
-两个签名包仅在编译期描述启动时扩展的 AE2 类型。开发服复用 AE2 Lab 工程 `.gradle/mod-dependencies/libs/` 中的 GuideME、Glodium 和 ExtendedAE 1.20-1.4.21-forge。整包使用 ExtendedAE 1.20-1.4.22-forge。两者均使用 Forge 版 EMI 1.1.24。
-
-`verifyAe2Lab` 检查本地依赖文件。`check` 对重混淆后的运行包执行 [verifyDistribution](gradle/scripts/verifyDistribution.gradle)，核对两项必需的 AE2 依赖、类归属、Mixin、引用映射和内置库。`exportAddonCompileClasspath` 导出的开发类路径含本机路径，请勿提交。
+`verifyAe2Lab` 检查运行包与签名包。`check` 对重混淆后的运行包执行 [verifyDistribution](gradle/scripts/verifyDistribution.gradle)，核对两项必需的 AE2 依赖、类归属、Mixin、引用映射及内置库。下游项目编译时使用 `dev` 分类包，游戏中只安装 Forge 运行包。
 
 ## 项目结构与文档
 

@@ -1,0 +1,37 @@
+// One allow-listed repository per Lab module. Do not search public mirrors for private coordinates.
+import org.gradle.authentication.http.BasicAuthentication
+
+def pins = new Properties()
+file('gradle/lab-dependencies.properties').withInputStream { pins.load(it) }
+def local = providers.gradleProperty('labRepository')
+def user = providers.gradleProperty('labPackagesUser').orElse(providers.environmentVariable('LAB_PACKAGES_USER'))
+        .orElse(providers.environmentVariable('GITHUB_ACTOR'))
+def token = providers.gradleProperty('labPackagesToken').orElse(providers.environmentVariable('LAB_PACKAGES_TOKEN'))
+        .orElse(providers.environmentVariable('GITHUB_TOKEN'))
+def coordinates = [:]
+pins.stringPropertyNames().sort().each { key ->
+    def (account, repoName, groupId, artifact, release) = pins.getProperty(key).split(':', -1)
+    if (![account, repoName, groupId, artifact, release].every { it ==~ /[A-Za-z0-9][A-Za-z0-9._+-]*/ }) {
+        throw new GradleException("Invalid Maven dependency: ${key}")
+    }
+    coordinates[key] = "${groupId}:${artifact}:${release}".toString()
+    def endpoint = repositories.maven {
+        name = "Lab_${key}"
+        if (local.isPresent()) {
+            url = file(local.get()).toURI()
+        } else {
+            url = uri("https://maven.pkg.github.com/${account}/${repoName}")
+            credentials {
+                username = user.orNull
+                password = token.orNull
+            }
+            authentication { basic(BasicAuthentication) }
+        }
+        metadataSources { mavenPom(); ignoreGradleMetadataRedirection() }
+    }
+    repositories.exclusiveContent {
+        forRepositories(endpoint)
+        filter { includeModule(groupId, artifact) }
+    }
+}
+ext.labModules = coordinates.asImmutable()
