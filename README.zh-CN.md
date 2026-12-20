@@ -2,13 +2,13 @@
 
 [English](README.md) | **简体中文**
 
-[![Forge CI](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml)
-[![GitHub Packages](https://img.shields.io/badge/GitHub_Packages-Maven-0969da?style=flat-square)](docs/maven.md#简体中文)
+[![Forge CI 构建状态](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "codex/gtceu-lab 分支推送构建")
+[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
+[![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
+[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)<br>
 [![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220")
 [![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
 [![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
-[![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
-[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
 [![Issues](https://img.shields.io/badge/GitHub-Issues-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/issues)
 
 ## 项目概述
