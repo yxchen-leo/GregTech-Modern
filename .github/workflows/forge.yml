@@ -10,8 +10,8 @@ on:
     inputs:
       mode:
         type: choice
-        options: [verify, packages]
-        description: Verify only, or seed Packages from the matching published Release
+        options: [verify, packages, inspect]
+        description: Verify, seed Packages from a published Release, or inspect the existing Maven package
         default: verify
         required: true
 
@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   verify:
+    if: inputs.mode != 'inspect'
     name: Build, test and verify Forge and Maven artifacts
     runs-on: ubuntu-24.04
     timeout-minutes: 50
@@ -49,6 +50,7 @@ jobs:
       - name: Download private Maven inputs with read access only
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          LAB_MAVEN_INPUTS: ${{ github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && secrets.LAB_MAVEN_INPUTS || '' }}
           LAB_PACKAGES_USER: ${{ vars.LAB_PACKAGES_USER || 'yxchen-leo' }}
           LAB_PACKAGES_TOKEN: ${{ github.event_name != 'pull_request' && (github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch) && secrets.LAB_PACKAGES_TOKEN || '' }}
         run: python3 .github/ci.py fetch
@@ -93,6 +95,17 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python3 .github/ci.py publish
 
+      - name: Retain verified Maven inputs for one day
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-inputs
+          path: |
+            build/ci-payload/packages/*.pom
+            build/ci-payload/packages/*.jar
+            !build/ci-payload/packages/*-sources.jar
+          if-no-files-found: error
+          retention-days: 1
+
   release:
     name: Publish bilingual GitHub Release
     if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -113,3 +126,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/ci.py release
+
+  inspect:
+    name: Verify published Maven files against GitHub Release
+    if: inputs.mode == 'inspect' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read back the published package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/ci.py inspect
+      - name: Retain verified Maven inputs for one day
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-inputs
+          path: |
+            build/ci-payload/packages/*.pom
+            build/ci-payload/packages/*.jar
+            !build/ci-payload/packages/*-sources.jar
+          if-no-files-found: error
+          retention-days: 1

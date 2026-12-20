@@ -180,8 +180,46 @@ def download(repository, relative, dest):
         time.sleep(2 ** count)
 
 
+def read_grant():
+    """A maintainer can grant this exact commit a short-lived, verified Maven snapshot."""
+    value = os.environ.get("LAB_MAVEN_INPUTS")
+    if not value:
+        return {}
+    session = json.loads(value)
+    if session["commit"] != os.environ["GITHUB_SHA"] or session["repo"] != os.environ["GITHUB_REPOSITORY"]:
+        return {}
+    return session["grants"]
+
+
+def fetch_snapshot(grant, directory, names, target):
+    import urllib.parse
+    import urllib.request
+
+    url = urllib.parse.urlparse(grant["url"])
+    require(url.scheme == "https" and url.hostname.endswith((".blob.core.windows.net", ".actions.githubusercontent.com")),
+            "Invalid artifact host")
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = Path(tmp) / "inputs.zip"
+        try:
+            with urllib.request.urlopen(grant["url"], timeout=120) as response, archive.open("wb") as file:
+                shutil.copyfileobj(response, file)
+        except OSError:
+            raise SystemExit("Expired or unreachable Maven handoff. Refresh the grant.") from None
+        require("sha256:" + sha(archive) == grant["digest"], "Maven handoff digest mismatch")
+        with ZipFile(archive) as zip_file:
+            require(set(zip_file.namelist()) == set(names), "Unexpected file in Maven handoff")
+            for name in names:
+                out = target / directory / name
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with zip_file.open(name) as source, out.open("wb") as dest:
+                    shutil.copyfileobj(source, dest)
+                print("Verified Maven input", directory + "/" + name, sha(out))
+
+
+
 def fetch():
     """Restrict private read credentials to this step. Gradle only gets a Maven directory."""
+    grants = read_grant()
     target = Path("build/lab-inputs")
     for alias, row in properties("gradle/lab-dependencies.properties").items():
         owner, project, namespace, name, revision = row.split(":")
@@ -193,6 +231,9 @@ def fetch():
         suffixes = [".pom", ".jar", "-dev.jar"]
         if alias == "ae2":
             suffixes += ["-key-api.jar", "-branch-api.jar"]
+        if upstream in grants:
+            fetch_snapshot(grants[upstream], directory, [base + s for s in suffixes], target)
+            continue
         for suffix in suffixes:
             rel = directory + "/" + base + suffix
             out = target / rel
@@ -205,6 +246,20 @@ def fetch():
                     require(hashlib.file_digest(stream, "sha1").hexdigest() == digest.read_text().strip(),
                             "Corrupt Maven input " + rel)
             print("Maven input", rel, sha(out))
+
+
+def export_maven():
+    """Read a published version back using this repository's own, read-only token."""
+    require(os.environ["GITHUB_REPOSITORY"] == repo, "Unexpected package owner")
+    release = json.loads(gh("api", f"repos/{repo}/releases/tags/{tag}"))
+    digest, = [a["digest"] for a in release["assets"] if a["name"] == runtime]
+    for name in [pom] + jars:
+        dest = packages / name
+        require(download(repo, path + "/" + name, dest), "Missing published file " + name)
+        print("Read published file", name, sha(dest))
+    require("sha256:" + sha(packages / jars[0]) == digest, "Runtime differs from GitHub Release")
+    validate_jar(packages / jars[0])
+
 
 
 def publish():
@@ -270,4 +325,4 @@ def release():
 
 
 if __name__ == "__main__":
-    {"verify": verify, "publish": publish, "release": release, "fetch": fetch}[sys.argv[1]]()
+    {"verify": verify, "publish": publish, "inspect": export_maven, "release": release, "fetch": fetch}[sys.argv[1]]()

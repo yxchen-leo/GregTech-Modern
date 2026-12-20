@@ -78,3 +78,19 @@ dependency order, then pass `-PlabRepository=<absolute-path>` to every consumer.
    override on a game version bump. After merging to the default branch, push a matching `v<Maven-version>` tag.
    CI verifies the build and the published Maven files before creating a bilingual draft release.
    It checks asset SHA-256 digests before publishing. Use a fresh revision if that coordinate already has different files.
+
+## 首次授权 / Initial access
+
+在默认分支选择 `inspect` 可只读核对现有 Maven 运行包与 Release。发布和核对作业均将已验证的 POM、运行包与开发接口保存为 `maven-inputs`，供获授权的维护者在一天内验证下游构建。文件的读取权限与当前仓库一致。
+
+Run `inspect` on the default branch to compare the existing Maven runtime with the Release without publishing.
+Publication and inspection retain `maven-inputs` (POM, runtime and development files) for one day.
+Access follows the source repository's artifact permissions.
+
+首次联调时，维护者可以通过临时 Actions 密钥 `LAB_MAVEN_INPUTS` 授权当前默认分支的指定提交使用上游已核验的 Maven 快照。校验器核对目标仓库、提交、压缩包 SHA-256 和各坐标文件清单。链接到期后需重新授权，完成后应删除临时密钥。日常构建请使用只读的 `LAB_PACKAGES_TOKEN`。此交接方式不会把上游私有文件加入本项目的 Git 历史或发布包。
+
+For initial validation, a maintainer can grant a specific default-branch commit temporary access to verified
+upstream Maven files via the `LAB_MAVEN_INPUTS` Actions secret. The job verifies the destination repository,
+commit, archive SHA-256 and file set per coordinate. Signed links expire. Remove the temporary secret after use.
+Use the read-only `LAB_PACKAGES_TOKEN` for routine builds. Private upstream files stay out of this repository's
+Git history and release assets.
