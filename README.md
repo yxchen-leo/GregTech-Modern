@@ -3,13 +3,7 @@
 **English** | [简体中文](README.zh-CN.md)
 
 [![Forge CI build status](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "Push builds on codex/gtceu-lab")
-[![Maven version 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
-[![Build JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#build-and-verification)
-[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)<br>
 [![GregTech Modern release v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern release v26.11.29-lab.1-build.20261220")
-[![Download gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "Download gtceu-1.20.1-26.11.29-lab.1.jar")
-[![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#requirements)
-[![Issues](https://img.shields.io/badge/GitHub-Issues-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/issues)
 
 ## Overview
 
@@ -18,6 +12,8 @@ This Forge 1.20.1 fork provides the `gtceu` mod, displayed as **GregTech**. It c
 The base owns machines, recipes, material generation, storage and pipes. It can run without a content addon. A pack can supply additional content through the [GT addon API](src/main/java/com/gregtechceu/gtceu/api/addon/IGTAddon.java). The base and its addons share the same `GTRecipe`, `GTRecipeDefinition` and machine registry.
 
 ## Requirements
+
+[![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html "Download Forge for Minecraft 1.20.1")
 
 Use Java 21. The runtime checks use Minecraft 1.20.1 and Forge 47.4.20. Read [the Forge metadata](src/main/templates/META-INF/mods.toml) for version ranges.
 
@@ -43,6 +39,8 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## Installation and upgrades
 
+[![Download gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "Download gtceu-1.20.1-26.11.29-lab.1.jar")
+
 Install `gtceu-1.20.1-26.11.29-lab.1.jar` in `mods/` on both sides. Back up worlds and remove any older `gtceu` JAR, including combined builds. Older files can have a similar name. Confirm the [release checksum](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220) before first launch.
 
 Keep the source archive and compile-time signatures outside `mods/`. Test upgrades on a copy of your world. Addons and saved machine data can differ between forks.
@@ -55,6 +53,9 @@ Keep the source archive and compile-time signatures outside `mods/`. Test upgrad
 * [AE2 integration](gradle/scripts/ae2.gradle) uses Forge AE2 with AE2 Lab. Java sources import AE2 Lab storage, key set and capability hooks directly from `cyx.ae2lab`. Stock AE2 types keep their `appeng` packages. The Gradle development runtime resolves FastCollection separately.
 
 ## Build and verification
+
+[![Build JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "Both JDKs in the GitHub Actions workflow")
+[![Maven version 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
 
 Install JDK 17 and JDK 21 and run Gradle on 21. Set up [Maven access](docs/maven.md#english) before importing the project.
 Run `bash ./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. Use `stageLabPublication` to also produce the Maven files.
@@ -70,8 +71,12 @@ Downstream projects compile against the `dev` classifier and install only the Fo
 
 ## Project layout and documentation
 
+[![Issues](https://img.shields.io/badge/GitHub-Issues-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/issues)
+
 Java sources live in `src/main/java`. Handwritten and generated resources live in `src/main/resources` and `src/generated/resources`. Forge metadata comes from `src/main/templates`. The scripts in `gradle/scripts` manage dependencies, local runs and distribution checks.
 
 ## License and credits
+
+[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
 
 [GNU LGPL v3.0](LICENSE) · [Credits and asset provenance](CREDITS.md). Report issues specific to this fork [here](https://github.com/yxchen-leo/GregTech-Modern/issues). Include the exact build, AE2 and AE2 Lab versions, Forge version and a minimal reproduction.

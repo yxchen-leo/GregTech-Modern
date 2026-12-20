@@ -3,13 +3,7 @@
 [English](README.md) | **简体中文**
 
 [![Forge CI 构建状态](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "codex/gtceu-lab 分支推送构建")
-[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
-[![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](#构建与验证)
-[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)<br>
 [![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220")
-[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
-[![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](#运行环境)
-[![Issues](https://img.shields.io/badge/GitHub-Issues-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/issues)
 
 ## 项目概述
 
@@ -18,6 +12,8 @@
 基础模组提供机器、配方、材料生成、库存与管道，可以单独运行。整合包可通过 [GT 附属接口](src/main/java/com/gregtechceu/gtceu/api/addon/IGTAddon.java) 添加内容。基础模组和附属共用同一套 `GTRecipe`、`GTRecipeDefinition` 和机器注册表。
 
 ## 运行环境
+
+[![Minecraft 1.20.1 Forge](https://img.shields.io/badge/Minecraft-1.20.1_Forge-22699a?style=flat-square)](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html "下载适用于 Minecraft 1.20.1 的 Forge")
 
 使用 Java 21。实机测试采用 Minecraft 1.20.1 和 Forge 47.4.20。具体版本范围见 [Forge 模组声明](src/main/templates/META-INF/mods.toml)。
 
@@ -43,6 +39,8 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 安装与升级
 
+[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
+
 先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220)。
 
 源码包和编译期签名包请放在 `mods/` 之外。不同分支的机器、附属接口和存档数据可能有差异，建议先用存档副本验证升级。
@@ -56,6 +54,9 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 构建与验证
 
+[![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "GitHub Actions 中的双 JDK 配置")
+[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
+
 安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。导入项目前请配置 [Maven 访问权限](docs/maven.md#简体中文)。
 在 Linux 或 macOS 运行 `bash ./gradlew build`，在 Windows 运行 `.\gradlew.bat build`。
 运行 `stageLabPublication` 可同时生成 Maven 文件。
@@ -68,8 +69,12 @@ Gradle 按[依赖清单](gradle/lab-dependencies.properties)从 Maven 获取 AE2
 
 ## 项目结构与文档
 
+[![Issues](https://img.shields.io/badge/GitHub-Issues-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/issues)
+
 主代码位于 `src/main/java`。手写资源与生成资源分别在 `src/main/resources` 与 `src/generated/resources`。`src/main/templates` 提供 Forge 模组声明。`gradle/scripts` 管理依赖、本地运行与发行检查。
 
 ## 许可证与致谢
+
+[![LGPL 3.0](https://img.shields.io/badge/License-LGPL--3.0-966300?style=flat-square)](LICENSE)
 
 [GNU LGPL v3.0](LICENSE) · [贡献者与资源来源](CREDITS.md)。如需[反馈本分支的问题](https://github.com/yxchen-leo/GregTech-Modern/issues)，请附上构建版本、AE2 与 AE2 Lab 版本、Forge 版本及最简复现步骤。
