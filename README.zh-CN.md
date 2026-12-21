@@ -55,7 +55,9 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 ## 构建与验证
 
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "GitHub Actions 中的双 JDK 配置")
-[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
+[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261220")
+
+Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261220`。
 
 安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。导入项目前请配置 [Maven 访问权限](docs/maven.md#简体中文)。
 在 Linux 或 macOS 运行 `bash ./gradlew build`，在 Windows 运行 `.\gradlew.bat build`。

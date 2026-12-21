@@ -55,7 +55,9 @@ Keep the source archive and compile-time signatures outside `mods/`. Test upgrad
 ## Build and verification
 
 [![Build JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "Both JDKs in the GitHub Actions workflow")
-[![Maven version 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · io.github.yxchen-leo:gregtech-modern:26.11.29-lab.1-build.20261220")
+[![Maven version 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261220")
+
+The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.1-build.20261220`.
 
 Install JDK 17 and JDK 21 and run Gradle on 21. Set up [Maven access](docs/maven.md#english) before importing the project.
 Run `bash ./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. Use `stageLabPublication` to also produce the Maven files.
