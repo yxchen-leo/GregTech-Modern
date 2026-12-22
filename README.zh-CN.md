@@ -3,7 +3,7 @@
 [English](README.md) | **简体中文**
 
 [![Forge CI 构建状态](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "codex/gtceu-lab 分支推送构建")
-[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261220-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261220")
+[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261222-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261222")
 
 ## 项目概述
 
@@ -39,9 +39,9 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 安装与升级
 
-[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261220/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
+[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261222/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
 
-先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261220)。
+先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222)。
 
 源码包和编译期签名包请放在 `mods/` 之外。不同分支的机器、附属接口和存档数据可能有差异，建议先用存档副本验证升级。
 
@@ -55,9 +55,9 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 ## 构建与验证
 
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "GitHub Actions 中的双 JDK 配置")
-[![Maven 版本 26.11.29-lab.1-build.20261220](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261220-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261220")
+[![Maven 版本 26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261222-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261222")
 
-Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261220`。
+Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261222`。
 
 安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。导入项目前请配置 [Maven 访问权限](docs/maven.md#简体中文)。
 在 Linux 或 macOS 运行 `bash ./gradlew build`，在 Windows 运行 `.\gradlew.bat build`。

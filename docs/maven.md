@@ -4,7 +4,7 @@
 
 ## 简体中文
 
-当前 Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261220`，仓库地址为 `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`。
+当前 Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261222`，仓库地址为 `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`。
 默认 JAR 用于 Forge。附加包 `sources`, `dev` 仅供开发。玩家从 Releases 获取运行文件并按 README 安装所需依赖，
 无需在游戏端配置 Maven。POM 不传递编译依赖，避免把命名映射、工具和可选模组引入其他项目。
 
@@ -29,7 +29,7 @@ PR 使用权限受限的临时令牌，缺少上游访问权会导致依赖检�
 
 | 上游 / Upstream | Maven |
 | --- | --- |
-| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24` |
+| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24-build.20261222` |
 
 ### 构建与发布
 
@@ -43,7 +43,7 @@ PR 使用权限受限的临时令牌，缺少上游访问权会导致依赖检�
 
 ## English
 
-The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.1-build.20261220` at `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`.
+The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.1-build.20261222` at `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`.
 The default JAR is the Forge runtime. Classifiers `sources`, `dev` are for developers only. Players install the
 runtime from Releases and follow the README for game dependencies. The launcher needs no Maven credentials.
 The POM excludes build-only mappings, tooling and optional mods. Declare your own compile dependencies.
@@ -73,7 +73,7 @@ dependency order, then pass `-PlabRepository=<absolute-path>` to every consumer.
 
 | 上游 / Upstream | Maven |
 | --- | --- |
-| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24` |
+| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24-build.20261222` |
 
 ### Build and release
 
