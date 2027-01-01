@@ -3,7 +3,9 @@
 **English** | [简体中文](README.zh-CN.md)
 
 [![Forge CI build status](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "Push builds on codex/gtceu-lab")
-[![GregTech Modern release v26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261222-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222 "GregTech Modern release v26.11.29-lab.1-build.20261222")
+[![GregTech Modern release v26.11.29-lab.2](https://img.shields.io/badge/Release-v26.11.29--lab.2-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2 "GregTech Modern release v26.11.29-lab.2")
+
+[Release 26.11.29-lab.2](docs/releases/26.11.29-lab.2.md) · The supported AE2 Lab range is now `[0.1.22,0.1.26)`. This build uses `0.1.25`.
 
 ## Overview
 
@@ -25,13 +27,13 @@ Use Java 21. The runtime checks use Minecraft 1.20.1 and Forge 47.4.20. Read [th
 | Configuration | 3.1.1 |
 | Duplicationless | 1.20.1-1.2.1 |
 | Applied Energistics 2 (Forge) | 15.4.12 |
-| AE2 Lab | 0.1.24 |
+| AE2 Lab | 0.1.25 |
 | [FastCollection](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) | 26.11.1 |
 | GuideME | 20.1.15 |
 | Glodium | 1.20-1.5-forge |
 | ExtendedAE | 1.20-1.4.22-forge |
 
-Install **Forge AE2 and AE2 Lab together** on the client and server. The client also needs GTORenders 26.10.5. The pack uses EMI 1.1.24 for recipe display. The standalone base accepts AE2 Lab `[0.1.22,0.1.25)`. Use 0.1.24 with the matching content addon. AE2 Lab is a separate dependency and requires access to its project or build files.
+Install **Forge AE2 and AE2 Lab together** on the client and server. The client also needs GTORenders 26.10.5. The pack uses EMI 1.1.24 for recipe display. The standalone base accepts AE2 Lab `[0.1.22,0.1.26)`. Use 0.1.25 with the matching content addon. AE2 Lab is a separate dependency and requires access to its project or build files.
 
 Install [FastCollection-26.11.1.jar](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) once in `mods/` on both the client and the server. With the base alone and AE2 Lab 0.1.22 or 0.1.23, use the bundled library and omit the standalone file.
 
@@ -39,9 +41,11 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## Installation and upgrades
 
-[![Download gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261222/gtceu-1.20.1-26.11.29-lab.1.jar "Download gtceu-1.20.1-26.11.29-lab.1.jar")
+> Download `gtceu-1.20.1-26.11.29-lab.2.jar` from [GregTech Modern 26.11.29-lab.2](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2). An older combined GregTech Lab build used the same filename. Check the SHA-256 on the Modern release page before installing.
 
-Install `gtceu-1.20.1-26.11.29-lab.1.jar` in `mods/` on both sides. Back up worlds and remove any older `gtceu` JAR, including combined builds. Older files can have a similar name. Confirm the [release checksum](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222) before first launch.
+[![Download gtceu-1.20.1-26.11.29-lab.2.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.2/gtceu-1.20.1-26.11.29-lab.2.jar "Download gtceu-1.20.1-26.11.29-lab.2.jar")
+
+Install `gtceu-1.20.1-26.11.29-lab.2.jar` in `mods/` on both sides. Back up worlds and remove any older `gtceu` JAR, including combined builds. Older files can have a similar name. Confirm the [release checksum](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2) before first launch.
 
 Keep the source archive and compile-time signatures outside `mods/`. Test upgrades on a copy of your world. Addons and saved machine data can differ between forks.
 
@@ -55,14 +59,14 @@ Keep the source archive and compile-time signatures outside `mods/`. Test upgrad
 ## Build and verification
 
 [![Build JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "Both JDKs in the GitHub Actions workflow")
-[![Maven version 26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261222-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261222")
+[![Maven version 26.11.29-lab.2](https://img.shields.io/badge/Maven-26.11.29--lab.2-0969da?style=flat-square)](docs/maven.md#english "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.2")
 
-The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.1-build.20261222`.
+The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.2`.
 
 Install JDK 17 and JDK 21 and run Gradle on 21. Set up [Maven access](docs/maven.md#english) before importing the project.
 Run `bash ./gradlew build` on Linux or macOS, or `.\gradlew.bat build` on Windows. Use `stageLabPublication` to also produce the Maven files.
 
-Gradle reads AE2 Lab 0.1.24 from the repository pinned in [lab-dependencies.properties](gradle/lab-dependencies.properties).
+Gradle reads AE2 Lab 0.1.25 from the repository pinned in [lab-dependencies.properties](gradle/lab-dependencies.properties).
 The `key-api` and `branch-api` artifacts describe types added at startup. Keep both out of `mods/`.
 Development runs resolve GuideME, Glodium and ExtendedAE 1.20-1.4.21-forge through Maven. The pack uses ExtendedAE 1.20-1.4.22-forge.
 Both environments use Forge EMI 1.1.24.

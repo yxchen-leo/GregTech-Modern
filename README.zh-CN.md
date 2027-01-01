@@ -3,7 +3,9 @@
 [English](README.md) | **简体中文**
 
 [![Forge CI 构建状态](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml/badge.svg?branch=codex%2Fgtceu-lab&event=push)](https://github.com/yxchen-leo/GregTech-Modern/actions/workflows/forge.yml?query=branch%3Acodex%2Fgtceu-lab+event%3Apush "codex/gtceu-lab 分支推送构建")
-[![GregTech Modern 发布说明 v26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Release-v26.11.29--lab.1--build.20261222-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222 "GregTech Modern 发布说明 v26.11.29-lab.1-build.20261222")
+[![GregTech Modern 发布说明 v26.11.29-lab.2](https://img.shields.io/badge/Release-v26.11.29--lab.2-c34b14?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2 "GregTech Modern 发布说明 v26.11.29-lab.2")
+
+[版本 26.11.29-lab.2](docs/releases/26.11.29-lab.2.md) · AE2 Lab 支持范围扩展到 `[0.1.22,0.1.26)`。此版本使用 `0.1.25` 构建。
 
 ## 项目概述
 
@@ -25,13 +27,13 @@
 | Configuration | 3.1.1 |
 | Duplicationless | 1.20.1-1.2.1 |
 | Applied Energistics 2 (Forge) | 15.4.12 |
-| AE2 Lab | 0.1.24 |
+| AE2 Lab | 0.1.25 |
 | [FastCollection](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) | 26.11.1 |
 | GuideME | 20.1.15 |
 | Glodium | 1.20-1.5-forge |
 | ExtendedAE | 1.20-1.4.22-forge |
 
-客户端和专服都需**同时安装原版 Forge AE2 与 AE2 Lab**。客户端另需 GTORenders 26.10.5。整包使用 EMI 1.1.24 显示配方。底层独立运行时支持 AE2 Lab `[0.1.22,0.1.25)`，搭配内容附属时使用 0.1.24。AE2 Lab 独立提供，需能取得其工程或构建文件。
+客户端和专服都需**同时安装原版 Forge AE2 与 AE2 Lab**。客户端另需 GTORenders 26.10.5。整包使用 EMI 1.1.24 显示配方。底层独立运行时支持 AE2 Lab `[0.1.22,0.1.26)`，搭配内容附属时使用 0.1.25。AE2 Lab 独立提供，需能取得其工程或构建文件。
 
 将 [FastCollection-26.11.1.jar](https://gtodyssey.com/maven/releases/com/gto/fastcollection/FastCollection/26.11.1/FastCollection-26.11.1.jar) 单独放入客户端和服务端的 `mods/`。同一实例只保留一份。 单独使用底层并保留 AE2 Lab 0.1.22 或 0.1.23 时，沿用其内嵌库，无需另装。
 
@@ -39,9 +41,11 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 
 ## 安装与升级
 
-[![下载 gtceu-1.20.1-26.11.29-lab.1.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.1-build.20261222/gtceu-1.20.1-26.11.29-lab.1.jar "下载 gtceu-1.20.1-26.11.29-lab.1.jar")
+> 请从 [GregTech Modern 26.11.29-lab.2](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2) 下载 `gtceu-1.20.1-26.11.29-lab.2.jar`。旧版 GregTech Lab 合并包曾使用同一文件名，安装前请核对 Modern 发布页列出的 SHA-256。
 
-先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.1.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.1-build.20261222)。
+[![下载 gtceu-1.20.1-26.11.29-lab.2.jar](https://img.shields.io/badge/Download-JAR-08785d?style=flat-square)](https://github.com/yxchen-leo/GregTech-Modern/releases/download/v26.11.29-lab.2/gtceu-1.20.1-26.11.29-lab.2.jar "下载 gtceu-1.20.1-26.11.29-lab.2.jar")
+
+先备份世界，移除之前提供 `gtceu` 的旧包和合并包。将 `gtceu-1.20.1-26.11.29-lab.2.jar` 放入两端的 `mods/`。部分旧包文件名相近，首次启动前请核对[发行页的 SHA-256](https://github.com/yxchen-leo/GregTech-Modern/releases/tag/v26.11.29-lab.2)。
 
 源码包和编译期签名包请放在 `mods/` 之外。不同分支的机器、附属接口和存档数据可能有差异，建议先用存档副本验证升级。
 
@@ -55,15 +59,15 @@ SHA-256 `5e834d0742fb1e76a364c925e059c770342a08b05b8613e58bd0a6a8820a16f8`
 ## 构建与验证
 
 [![构建 JDK 17 + 21](https://img.shields.io/badge/Build_JDK-17_%2B_21-6953aa?style=flat-square)](.github/workflows/forge.yml "GitHub Actions 中的双 JDK 配置")
-[![Maven 版本 26.11.29-lab.1-build.20261222](https://img.shields.io/badge/Maven-26.11.29--lab.1--build.20261222-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.1-build.20261222")
+[![Maven 版本 26.11.29-lab.2](https://img.shields.io/badge/Maven-26.11.29--lab.2-0969da?style=flat-square)](docs/maven.md#简体中文 "GitHub Packages · cyx:gregtech-modern:26.11.29-lab.2")
 
-Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261222`。
+Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.2`。
 
 安装 JDK 17 和 21，使用 JDK 21 运行 Gradle。导入项目前请配置 [Maven 访问权限](docs/maven.md#简体中文)。
 在 Linux 或 macOS 运行 `bash ./gradlew build`，在 Windows 运行 `.\gradlew.bat build`。
 运行 `stageLabPublication` 可同时生成 Maven 文件。
 
-Gradle 按[依赖清单](gradle/lab-dependencies.properties)从 Maven 获取 AE2 Lab 0.1.24。
+Gradle 按[依赖清单](gradle/lab-dependencies.properties)从 Maven 获取 AE2 Lab 0.1.25。
 `key-api` 和 `branch-api` 只描述启动时扩展的 AE2 类型，请勿将其放入 `mods/`。
 开发环境通过 Maven 解析 GuideME、Glodium 和 ExtendedAE 1.20-1.4.21-forge。整合包使用 ExtendedAE 1.20-1.4.22-forge，两个环境均使用 Forge 版 EMI 1.1.24。
 

@@ -4,18 +4,18 @@
 
 ## 简体中文
 
-当前 Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.1-build.20261222`，仓库地址为 `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`。
+当前 Maven 坐标为 `cyx:gregtech-modern:26.11.29-lab.2`，仓库地址为 `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`。
 默认 JAR 用于 Forge。附加包 `sources`, `dev` 仅供开发。玩家从 Releases 获取运行文件并按 README 安装所需依赖，
 无需在游戏端配置 Maven。POM 不传递编译依赖，避免把命名映射、工具和可选模组引入其他项目。
 
-从旧坐标迁移时，将 `groupId` 改为 `cyx`，保留构件名、版本和分类器。请移除同一模组的旧坐标，避免 Gradle 同时载入两份 JAR。Java 包名、模组 ID 和资源命名空间保持不变。
+从旧坐标迁移时，将 `groupId` 改为 `cyx`，按上文选择版本，保留构件名和分类器。请移除同一模组的旧坐标，避免 Gradle 同时载入两份 JAR。Java 包名、模组 ID 和资源命名空间保持不变。
 
 ### 私有依赖
 
 已配置账号时默认访问 GitHub Packages。未提供令牌时，Gradle 可从标准 Maven 本地仓库 `mavenLocal()` 解析相同的锁定坐标。
 指定 `-PlabRepository=<绝对目录>` 时优先使用该 Maven 目录。请只安装已核对的 Maven 文件，保持各个分类包与 POM 来自同一次发布。
 
-`gradle/lab-dependencies.properties` 锁定了上游仓库、坐标和构建号。更新时请同时核对游戏内版本范围与安装清单。
+`gradle/lab-dependencies.properties` 锁定了上游仓库、构件和版本。更新时请同时核对游戏内版本范围与安装清单。
 在用户目录 `~/.gradle/gradle.properties` 设置 `labPackagesUser` 和 `labPackagesToken`，
 或使用环境变量 `LAB_PACKAGES_USER` 和 `LAB_PACKAGES_TOKEN`。使用能读取上游仓库的账号以及只有
 `read:packages` 权限的经典个人访问令牌。请勿把凭据提交到项目或写进启动器。
@@ -29,7 +29,7 @@ PR 使用权限受限的临时令牌，缺少上游访问权会导致依赖检�
 
 | 上游 / Upstream | Maven |
 | --- | --- |
-| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24-build.20261222` |
+| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.25` |
 
 ### 构建与发布
 
@@ -37,18 +37,18 @@ PR 使用权限受限的临时令牌，缺少上游访问权会导致依赖检�
    该任务运行 `build` 及项目检查，并在 `build/maven/cyx/gregtech-modern/` 下生成 Maven 文件。可用 Python 3.11 或更高版本运行 `python .github/ci.py verify build/maven` 复核。
 2. 推送到 `codex/gtceu-lab` 或提交面向该分支的 PR 会触发检查。普通提交不会发布。手动运行 `Forge CI` 默认只验证。
 3. 首次补发已有 Release 的 Maven 包时，在默认分支手动选择 `packages`。流程核对已发布 JAR 的 SHA-256、模组版本和类清单，复用该 JAR 并读回远端文件。保留已发布的版本和附件。
-4. 发行新版本时更新 `gradle.properties` 中的 `mod_version`。同游戏版本再次构建时，在 `gradle/publication.properties` 使用唯一的 `version=<mod_version>-build.<编号>`，游戏版本升级后同步更新或移除该字段。
-   将改动合入默认分支后推送 `v<Maven版本>` 标签。仅当测试、Maven 上传及回读通过后，流水线才会创建双语 Release，核验草稿附件的 SHA-256 后公开。
-   若已有相同坐标但文件不同，请使用新构建号。
+4. 在 `gradle.properties` 递增 `mod_version`（`26.11.29-lab.N`）。本版为 `26.11.29-lab.2`。更新依赖时同步检查 Forge 的版本范围和中英文说明。每个新构建都使用更高的版本号。
+5. 将变更合入默认分支后推送 `v<mod_version>` 标签，例如 `v26.11.29-lab.2`。CI 校验标签和版本顺序，核对 Maven、运行 JAR 和模组元数据，回读发布文件并检查 SHA-256。
+6. 可以在 `docs/releases/<mod_version>.md` 中准备英文与简体中文更新说明。发布时自动附上校验值。请勿覆盖已发布的版本。
 
 ## English
 
-The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.1-build.20261222` at `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`.
+The Maven coordinates are `cyx:gregtech-modern:26.11.29-lab.2` at `https://maven.pkg.github.com/yxchen-leo/GregTech-Modern`.
 The default JAR is the Forge runtime. Classifiers `sources`, `dev` are for developers only. Players install the
 runtime from Releases and follow the README for game dependencies. The launcher needs no Maven credentials.
 The POM excludes build-only mappings, tooling and optional mods. Declare your own compile dependencies.
 
-To migrate an existing dependency, change its `groupId` to `cyx` and keep the artifact ID, version and classifier. Remove the old coordinates to avoid loading both JARs. Java packages, mod IDs and resource namespaces are unchanged.
+To migrate an existing dependency, use `cyx` as the group, select a version listed above and keep the artifact ID and classifier. Remove the old coordinates to avoid loading both JARs. Java packages, mod IDs and resource namespaces are unchanged.
 
 ### Private dependencies
 
@@ -56,7 +56,7 @@ With credentials, Gradle uses GitHub Packages. Without a token it resolves the s
 An explicit `-PlabRepository=<absolute-path>` takes priority. Install only verified Maven artifacts and use
 the POM and classifiers from the same publication.
 
-`gradle/lab-dependencies.properties` pins upstream repositories, coordinates and build revisions.
+`gradle/lab-dependencies.properties` pins upstream repositories, artifacts and versions.
 Check the Forge version range and installed mods when updating the pins. In your user-level
 `~/.gradle/gradle.properties` set `labPackagesUser` and `labPackagesToken`, or use the
 `LAB_PACKAGES_USER` and `LAB_PACKAGES_TOKEN` environment variables. Use a classic personal access token
@@ -73,7 +73,7 @@ dependency order, then pass `-PlabRepository=<absolute-path>` to every consumer.
 
 | 上游 / Upstream | Maven |
 | --- | --- |
-| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.24-build.20261222` |
+| [AE2 Lab](https://github.com/yxchen-leo/AE2-Lab) | `cyx:ae2lab:0.1.25` |
 
 ### Build and release
 
@@ -84,11 +84,9 @@ dependency order, then pass `-PlabRepository=<absolute-path>` to every consumer.
 3. To seed Packages for an existing Release, run `packages` manually from the default branch. CI checks
    the shipping JAR's SHA-256, mod version and class list, reuses the exact binary and verifies the uploaded files.
    Existing releases and their assets are preserved.
-4. For a new version set `mod_version` in `gradle.properties`. For another build with the same in-game version,
-   set a unique `version=<mod_version>-build.<revision>` in `gradle/publication.properties`. Update or remove that
-   override on a game version bump. After merging to the default branch, push a matching `v<Maven-version>` tag.
-   CI verifies the build and the published Maven files before creating a bilingual draft release.
-   It checks asset SHA-256 digests before publishing. Use a fresh revision if that coordinate already has different files.
+4. Increase `mod_version` in `gradle.properties` (`26.11.29-lab.N`). This release uses `26.11.29-lab.2`. Keep the Forge dependency ranges and both READMEs in sync. Each new release needs a higher version.
+5. After merging to the default branch, push `v<mod_version>`, for example `v26.11.29-lab.2`. CI checks tag order, Maven coordinates, the runtime file and Forge metadata, then verifies the published SHA-256 digests.
+6. To include bilingual notes, add `docs/releases/<mod_version>.md` with English and Simplified Chinese sections. CI appends checksums. Never overwrite a published version.
 
 ## 首次授权 / Initial access
 
